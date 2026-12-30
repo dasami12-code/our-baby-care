@@ -225,7 +225,7 @@
               우리 동네 병의원 지도
             </h2>
             <p class="text-xs text-gray-500 mt-0.5">기본 위치: 수원시 권선구 인근 · 행정체크에서 선택한 지역이 있으면 그 지역 중심 (내 위치 버튼으로 이동 가능)</p>
-            <p class="text-xs text-amber-700 mt-0.5"><i class="fa-solid fa-circle-info mr-1"></i>표시된 병의원 목록은 예시 데이터이며, 실제 방문 전 전화로 진료 여부를 확인해 주세요.</p>
+            <p class="text-xs text-teal-700 mt-0.5"><i class="fa-solid fa-circle-info mr-1"></i>실제 병원·보건소 정보 (공식 홈페이지·지도 확인, 2026.12.30 · 방문 전 진료시간·응급실 확인 권장)</p>
             <p class="text-xs text-teal-700 mt-0.5"><i class="fa-solid fa-circle-info mr-1"></i>청록색 보건소 19곳(수원 4곳 · 용인 3 · 화성 4 · 성남 3 · 안양 2 · 안산 2 · 김제 1)은 각 지자체 보건소 공식 홈페이지·지도에서 확인한 정보입니다. (2026.12.30)</p>
           </div>
           <button onclick="moveToMyLocation()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 active:scale-95 text-white text-sm font-bold rounded-2xl shadow-sm transition">
@@ -238,15 +238,15 @@
         <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm bg-gray-50 p-3 rounded-2xl border border-gray-100">
           <div class="flex items-center gap-2">
             <span class="w-4 h-4 rounded-full bg-red-500 border-2 border-white shadow-sm inline-block"></span>
-            <span class="font-bold text-gray-800">빨간색: 소아과 · 소아청소년과 · 가정의학과 · 응급실</span>
+            <span class="font-bold text-gray-800">빨간색: 응급실·종합병원 · 달빛어린이병원 · 소아청소년과</span>
           </div>
           <div class="flex items-center gap-2">
             <span class="w-4 h-4 rounded-full bg-blue-600 border-2 border-white shadow-sm inline-block"></span>
-            <span class="font-bold text-gray-800">파란색: 일반 병의원 (이비인후과, 피부과 등)</span>
+            <span class="font-bold text-gray-800">파란색: 산부인과 · 여성병원 (분만 · 신생아)</span>
           </div>
           <div class="flex items-center gap-2">
             <span class="w-4 h-4 rounded-full bg-red-700 ring-2 ring-amber-400 inline-block"></span>
-            <span class="font-bold text-gray-800">노란 테두리: 🌙 야간·휴일 진료 / 24시간 응급</span>
+            <span class="font-bold text-gray-800">노란 테두리: 🌙 달빛어린이병원(야간·휴일 소아진료) / 🚑 24시간 응급실</span>
           </div>
           <div class="flex items-center gap-2">
             <span class="w-4 h-4 rounded-full bg-teal-600 border-2 border-white shadow-sm inline-block"></span>
@@ -260,10 +260,10 @@
             전체 (<span id="count-all">0</span>)
           </button>
           <button onclick="filterHospitals('red')" id="hfilter-red" class="px-4 py-2 rounded-xl text-sm font-bold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 whitespace-nowrap transition">
-            🔴 소아/가정/응급 (<span id="count-red">0</span>)
+            🔴 응급·종합·소아과 (<span id="count-red">0</span>)
           </button>
           <button onclick="filterHospitals('blue')" id="hfilter-blue" class="px-4 py-2 rounded-xl text-sm font-bold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 whitespace-nowrap transition">
-            🔵 일반 병의원 (<span id="count-blue">0</span>)
+            🔵 산부인과·여성병원 (<span id="count-blue">0</span>)
           </button>
           <button onclick="filterHospitals('night')" id="hfilter-night" class="px-4 py-2 rounded-xl text-sm font-bold bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 whitespace-nowrap transition">
             🌙 야간·휴일 진료(달빛/응급) (<span id="count-night">0</span>)
@@ -795,126 +795,197 @@
 
   <script>
     // =========================================================================
-    // 1. 데이터 정의: 수원시 권선구 인근 병의원 예시 데이터 (빨간색 8곳, 파란색 6곳)
-    // =========================================================================
+    // 1. 데이터 정의: 수원시 실제 병원·의원 18곳 + 보건소 19곳
+    //    응급·종합병원 6곳 + 달빛어린이병원 5곳 + 구운동·호매실·금곡·탑동 인근 소아청소년과 5곳 + 산부인과·여성병원 2곳
+    //    (각 병원 공식 홈페이지 · 지도(Kakao/Google) · 수원시 보도자료 · 심평원/중앙응급의료센터 공개정보 2026.12.30 확인)
     const hospitalsData = [
-      // 빨간색 마커: 소아과, 소아청소년과, 가정의학과, 응급실
+      // ── 빨간색 + 노란 테두리: 응급실·종합병원 (24시간 응급실 · 지역응급의료센터 / 소아전문응급의료센터) ──
       {
-        id: 1, type: 'red', name: '권선아이사랑 소아청소년과의원',
+        id: 1, type: 'red', name: '수원덕산병원',
+        dept: '종합병원 · 소아청소년과 · 응급실', emergency: true, isNightHoliday: true,
+        badge: '🚑 24시간 응급실',
+        operatingInfo: '응급실 24시간 연중무휴 / 외래 평일 08:30~17:30 · 토 08:30~12:30',
+        extraInfo: '지역응급의료센터(2026.8 신규 지정) · 응급실 031-686-2105 · 2025.12 개원',
+        address: '경기도 수원시 권선구 서부로 1674 (고색동)', phone: '031-686-2000',
+        hours: '응급실 24시간 / 외래 평일 08:30~17:30, 토 08:30~12:30',
+        lat: 37.258747, lng: 126.974060
+      },
+      {
+        id: 2, type: 'red', name: '화홍병원',
+        dept: '종합병원 · 소아청소년과 · 응급실', emergency: true, isNightHoliday: true,
+        badge: '🚑 24시간 응급실',
+        operatingInfo: '응급실 24시간 연중무휴 / 외래 평일 08:30~17:30 · 토 08:30~12:30',
+        extraInfo: '지역응급의료센터 · 응급실 031-278-0119 · 소아청소년과 토 15시까지 연장진료',
+        address: '경기도 수원시 권선구 호매실로90번길 98 (호매실동)', phone: '1588-0097',
+        hours: '응급실 24시간 / 외래 평일 08:30~17:30, 토 08:30~12:30',
+        lat: 37.260142, lng: 126.963891
+      },
+      {
+        id: 3, type: 'red', name: '아주대학교병원',
+        dept: '상급종합병원 · 소아전문응급의료센터 · 권역응급의료센터', emergency: true, isNightHoliday: true,
+        badge: '🚑 소아전문응급센터',
+        operatingInfo: '소아전문응급의료센터·권역응급의료센터 24시간 연중무휴',
+        extraInfo: '소아전문응급의료센터 2024.12 개소(24시간 소아응급전문의) · 응급의료센터 031-219-7777',
+        address: '경기도 수원시 영통구 월드컵로 164 (원천동)', phone: '1688-6114',
+        hours: '응급실·소아전문응급의료센터 24시간',
+        lat: 37.279446, lng: 127.047539
+      },
+      {
+        id: 4, type: 'red', name: '가톨릭대학교 성빈센트병원',
+        dept: '상급종합병원 · 소아전문응급의료센터 · 응급의료센터', emergency: true, isNightHoliday: true,
+        badge: '🚑 소아전문응급센터',
+        operatingInfo: '소아전문응급의료센터·응급의료센터 24시간 연중무휴',
+        extraInfo: '소아전문응급의료센터 2026.5 운영 · 2026.11 재지정 · 응급의료센터 1577-8588',
+        address: '경기도 수원시 팔달구 중부대로 93 (지동)', phone: '1577-8588',
+        hours: '응급실·소아전문응급의료센터 24시간',
+        lat: 37.278056, lng: 127.027437
+      },
+      {
+        id: 5, type: 'red', name: '경기도의료원 수원병원',
+        dept: '종합병원 · 응급실', emergency: true, isNightHoliday: true,
+        badge: '🚑 24시간 응급실',
+        operatingInfo: '응급실 24시간 연중무휴 / 외래 평일 08:30~17:30',
+        extraInfo: '응급실 031-888-0119 · 응급실 원무 031-888-0189',
+        address: '경기도 수원시 장안구 수성로245번길 69 (정자동)', phone: '031-888-0114',
+        hours: '응급실 24시간 / 외래 평일 08:30~17:30',
+        lat: 37.291859, lng: 126.996381
+      },
+      {
+        id: 6, type: 'red', name: '동수원병원',
+        dept: '종합병원 · 소아청소년과 · 응급의료센터', emergency: true, isNightHoliday: true,
+        badge: '🚑 소아 응급실 운영',
+        operatingInfo: '응급실 24시간 연중무휴 (소아전용 응급실 운영)',
+        extraInfo: '지역응급의료센터(2026.11 재지정) · 응급의료센터 031-210-0108 · 야간 소아 응급은 소아청소년과 전문의 진료',
+        address: '경기도 수원시 팔달구 중부대로 165 (우만동)', phone: '1533-2114',
+        hours: '응급실 24시간',
+        lat: 37.278167, lng: 127.034365
+      },
+      // ── 빨간색 + 노란 테두리: 수원시 지정 달빛어린이병원 5곳 (평일 야간 · 토·일·공휴일 소아진료) ──
+      {
+        id: 7, type: 'red', name: '성모수소아청소년과의원',
+        dept: '소아청소년과 · 달빛어린이병원', emergency: false, isNightHoliday: true,
+        badge: '🌙 달빛어린이병원',
+        operatingInfo: '평일 09:00~23:00 / 토·일·공휴일 09:00~23:00',
+        extraInfo: '수원시 지정 달빛어린이병원(권선구 금곡동) · 이수프라자 3층',
+        address: '경기도 수원시 권선구 금곡로 112 이수프라자 304~308호 (금곡동)', phone: '031-294-7502',
+        hours: '매일 09:00~23:00',
+        lat: 37.273936, lng: 126.942614
+      },
+      {
+        id: 8, type: 'red', name: '수원아이편한병원',
+        dept: '소아청소년과 · 내과 · 달빛어린이병원', emergency: false, isNightHoliday: true,
+        badge: '🌙 달빛어린이병원',
+        operatingInfo: '평일 09:00~23:00 / 토·일·공휴일 09:00~18:00',
+        extraInfo: '수원시 지정 달빛어린이병원(팔달구 인계동) · 수원시청역 선경센트럴파크 4층',
+        address: '경기도 수원시 팔달구 권광로 138 (인계동)', phone: '031-546-0019',
+        hours: '평일 09:00~23:00 / 토·일·공휴일 09:00~18:00',
+        lat: 37.259908, lng: 127.031463
+      },
+      {
+        id: 9, type: 'red', name: '조은이웃연세아주소아청소년과의원',
+        dept: '소아청소년과 · 달빛어린이병원', emergency: false, isNightHoliday: true,
+        badge: '🌙 달빛어린이병원',
+        operatingInfo: '평일 08:00~23:00 / 토·일·공휴일 08:00~18:00',
+        extraInfo: '수원시 지정 달빛어린이병원(팔달구 인계동) · 2~3층',
+        address: '경기도 수원시 팔달구 경수대로 506 (인계동)', phone: '031-235-0505',
+        hours: '평일 08:00~23:00 / 토·일·공휴일 08:00~18:00',
+        lat: 37.271077, lng: 127.028833
+      },
+      {
+        id: 10, type: 'red', name: '아이러브소아청소년과의원',
+        dept: '소아청소년과 · 달빛어린이병원', emergency: false, isNightHoliday: true,
+        badge: '🌙 달빛어린이병원',
+        operatingInfo: '평일 09:00~23:00 / 토·일·공휴일 09:00~18:00',
+        extraInfo: '수원시 지정 달빛어린이병원(장안구 천천동, 2026.6.29 지정) · 3층',
+        address: '경기도 수원시 장안구 덕영대로535번길 38 (천천동)', phone: '031-268-1240',
+        hours: '평일 09:00~23:00 / 토·일·공휴일 09:00~18:00',
+        lat: 37.297156, lng: 126.982401
+      },
+      {
+        id: 11, type: 'red', name: '아주맑은소아청소년과의원',
+        dept: '소아청소년과 · 달빛어린이병원', emergency: false, isNightHoliday: true,
+        badge: '🌙 달빛어린이병원',
+        operatingInfo: '평일 08:30~23:00 / 토·일·공휴일 09:00~18:00',
+        extraInfo: '수원시 지정 달빛어린이병원(영통구 매탄동) · 303상가 B202호',
+        address: '경기도 수원시 영통구 효원로 363 (매탄동)', phone: '031-212-2662',
+        hours: '평일 08:30~23:00 / 토·일·공휴일 09:00~18:00',
+        lat: 37.264165, lng: 127.041509
+      },
+      // ── 빨간색 마커: 구운동·탑동·호매실·금곡 등 인근 소아청소년과 의원 5곳 ──
+      {
+        id: 12, type: 'red', name: '참소아청소년과의원',
         dept: '소아청소년과', emergency: false, isNightHoliday: false,
-        operatingInfo: '평일 09:00~18:30 / 토 09:00~13:00',
-        address: '경기도 수원시 권선구 권선로 720', phone: '031-222-1001',
-        hours: '평일 09:00~18:30 / 토 09:00~13:00',
-        lat: 37.2568, lng: 127.0225
+        badge: '🧒 소아청소년과',
+        operatingInfo: '월·화·목·금 09:00~18:30 / 토·일 09:00~13:00 (수요일 휴진)',
+        extraInfo: '점심 13:00~14:00 · 공휴일 휴진 · 구운동 맞은편(탑동)',
+        address: '경기도 수원시 권선구 금호로 230 (탑동)', phone: '031-293-3392',
+        hours: '월·화·목·금 09:00~18:30 / 토·일 09:00~13:00',
+        lat: 37.275221, lng: 126.975317
       },
       {
-        id: 2, type: 'red', name: '수원중앙병원 응급의료센터',
-        dept: '응급실 / 소아청소년과 / 내과', emergency: true, isNightHoliday: true,
-        operatingInfo: '24시간 응급실 운영 (연중무휴)',
-        address: '경기도 수원시 권선구 세류로 45', phone: '031-234-9119',
-        hours: '응급실 24시간 연중무휴',
-        lat: 37.2512, lng: 127.0158
+        id: 13, type: 'red', name: '방찬호소아청소년과의원',
+        dept: '소아청소년과 · 내과', emergency: false, isNightHoliday: false,
+        badge: '🧒 소아청소년과',
+        operatingInfo: '월~금 08:30~18:00 / 토 08:30~13:00 (일·공휴일 휴진)',
+        extraInfo: '점심 13:00~14:00 · 일신빌딩 2층 (탑동)',
+        address: '경기도 수원시 권선구 상탑로 52, 2층 (탑동)', phone: '031-293-2346',
+        hours: '월~금 08:30~18:00 / 토 08:30~13:00',
+        lat: 37.271389, lng: 126.976869
       },
       {
-        id: 3, type: 'red', name: '곡반정 튼튼소아청소년과',
+        id: 14, type: 'red', name: '아이들소아청소년과의원',
         dept: '소아청소년과', emergency: false, isNightHoliday: false,
-        operatingInfo: '평일 08:30~19:00 / 토 09:00~13:00',
-        address: '경기도 수원시 권선구 곡선로 55', phone: '031-223-2002',
-        hours: '평일 08:30~19:00 / 주말 09:00~13:00',
-        lat: 37.2465, lng: 127.0289
+        badge: '🧒 소아청소년과',
+        operatingInfo: '월~금 09:00~19:00 / 토 09:00~13:00 (일·공휴일 휴진)',
+        extraInfo: '점심 12:30~14:00 · 호매실GS아파트 상가 2층 (호매실동)',
+        address: '경기도 수원시 권선구 매실로 70 (호매실동)', phone: '031-295-6114',
+        hours: '월~금 09:00~19:00 / 토 09:00~13:00',
+        lat: 37.268389, lng: 126.958430
       },
       {
-        id: 4, type: 'red', name: '금곡 우리가정의학과의원',
-        dept: '가정의학과 / 소아진료', emergency: false, isNightHoliday: false,
-        operatingInfo: '평일 09:00~18:00 / 토 09:00~13:00',
-        address: '경기도 수원시 권선구 금곡로 197', phone: '031-291-3003',
-        hours: '평일 09:00~18:00 / 토 09:00~13:00',
-        lat: 37.2695, lng: 126.9565
-      },
-      {
-        id: 5, type: 'red', name: '호매실 서울아동병원',
-        dept: '소아청소년과 / 야간진료', emergency: true, isNightHoliday: true,
-        operatingInfo: '평일 21시까지 야간진료 / 주말·공휴일 진료',
-        address: '경기도 수원시 권선구 호매실로 104', phone: '031-295-4004',
-        hours: '평일 08:30~21:00 / 휴일 09:00~18:00',
-        lat: 37.2610, lng: 126.9680
-      },
-      {
-        id: 6, type: 'red', name: '탑동 햇살가정의학과의원',
-        dept: '가정의학과', emergency: false, isNightHoliday: false,
-        operatingInfo: '평일 09:00~18:30 / 토 09:00~13:00',
-        address: '경기도 수원시 권선구 서둔로 28', phone: '031-292-5005',
-        hours: '평일 09:00~18:30 / 토 09:00~13:00',
-        lat: 37.2672, lng: 126.9882
-      },
-      {
-        id: 7, type: 'red', name: '권선동 온가족소아과',
+        id: 15, type: 'red', name: '제이엠베스트소아청소년과의원',
         dept: '소아청소년과', emergency: false, isNightHoliday: false,
-        operatingInfo: '평일 09:00~18:00 / 토 09:00~13:00',
-        address: '경기도 수원시 권선구 동수원로 242', phone: '031-235-6006',
-        hours: '평일 09:00~18:00 / 토 09:00~13:00',
-        lat: 37.2588, lng: 127.0320
+        badge: '🧒 소아청소년과',
+        operatingInfo: '월·화·목·금 09:00~18:00 / 수·토 09:00~13:00 (일 휴진)',
+        extraInfo: '점심 13:00~14:00 · 서울JS프라자 8층 (금곡동)',
+        address: '경기도 수원시 권선구 금곡로196번길 76, 8층 (금곡동)', phone: '031-302-0033',
+        hours: '월·화·목·금 09:00~18:00 / 수·토 09:00~13:00',
+        lat: 37.273536, lng: 126.955509
       },
       {
-        id: 8, type: 'red', name: '수원권선 달빛어린이병원',
-        dept: '소아청소년과 / 야간·휴일 응급', emergency: true, isNightHoliday: true,
-        operatingInfo: '평일 23시까지 / 주말·공휴일 21시까지 진료',
-        address: '경기도 수원시 권선구 경수대로 315', phone: '031-225-7007',
-        hours: '평일 09:00~23:00 / 주말·공휴일 09:00~21:00',
-        lat: 37.2535, lng: 127.0242
+        id: 16, type: 'red', name: '아이고운소아청소년과',
+        dept: '소아청소년과', emergency: false, isNightHoliday: false,
+        badge: '🧒 소아청소년과',
+        operatingInfo: '월~금 09:00~19:00 / 토 09:00~14:00 (일 휴무)',
+        extraInfo: '호매실로 100, 206호 (호매실동)',
+        address: '경기도 수원시 권선구 호매실로 100, 206호 (호매실동)', phone: '031-278-1005',
+        hours: '월~금 09:00~19:00 / 토 09:00~14:00',
+        lat: 37.255719, lng: 126.962649
       },
-      // 파란색 마커: 그 밖의 일반 병의원
+      // ── 파란색 마커: 산부인과·여성병원 2곳 (분만 · 신생아) ──
       {
-        id: 9, type: 'blue', name: '권선 숨편한 이비인후과',
-        dept: '이비인후과', emergency: false, isNightHoliday: false,
-        operatingInfo: '평일 09:00~18:30 / 토 09:00~13:00',
-        address: '경기도 수원시 권선구 권선로 708', phone: '031-221-8001',
-        hours: '평일 09:00~18:30 / 토 09:00~13:00',
-        lat: 37.2552, lng: 127.0190
-      },
-      {
-        id: 10, type: 'blue', name: '고운결 피부과의원',
-        dept: '피부과', emergency: false, isNightHoliday: false,
-        operatingInfo: '평일 09:30~19:00 / 토 09:30~14:00',
-        address: '경기도 수원시 권선구 효원로 212', phone: '031-232-8002',
-        hours: '평일 09:30~19:00 / 토 09:30~14:00',
-        lat: 37.2602, lng: 127.0265
+        id: 17, type: 'blue', name: '세인트마리여성병원',
+        dept: '산부인과 · 소아청소년과 · 분만', emergency: false, isNightHoliday: false,
+        badge: '🤰 산부인과·여성병원',
+        operatingInfo: '외래 평일 09:00~19:00 / 토 09:00~16:00 · 24시간 분만·응급진료',
+        extraInfo: '보건복지부 지정 산부인과전문병원 · 분만실 031-289-3035 · 소아청소년과 031-289-3100',
+        address: '경기도 수원시 권선구 금곡로197번길 70 (금곡동)', phone: '031-289-3000',
+        hours: '평일 09:00~19:00 / 토 09:00~16:00 · 24시간 분만·응급',
+        lat: 37.275451, lng: 126.953934
       },
       {
-        id: 11, type: 'blue', name: '바른마디 정형외과',
-        dept: '정형외과 / 재활의학과', emergency: false, isNightHoliday: false,
-        operatingInfo: '평일 09:00~18:00 / 토 09:00~13:00',
-        address: '경기도 수원시 권선구 세권로 135', phone: '031-238-8003',
-        hours: '평일 09:00~18:00 / 토 09:00~13:00',
-        lat: 37.2498, lng: 127.0220
+        id: 18, type: 'blue', name: '수여성병원',
+        dept: '산부인과 · 소아청소년과 · 분만', emergency: false, isNightHoliday: false,
+        badge: '🤰 산부인과·여성병원',
+        operatingInfo: '평일 09:00~22:00 / 토·공휴일 09:00~16:00 / 일 09:00~18:00 · 24시간 분만·응급',
+        extraInfo: '365일 24시간 진료·분만·응급수술 · 소아청소년과 운영',
+        address: '경기도 수원시 권선구 서부로 1592 (고색동)', phone: '031-8012-7000',
+        hours: '평일 09:00~22:00 / 토·공휴일 09:00~16:00 / 일 09:00~18:00',
+        lat: 37.251235, lng: 126.976317
       },
+      // ── 청록색 마커: 수원시 4개 구 보건소 (수원시보건소 공식 홈페이지 2026.12.30 확인) ──
       {
-        id: 12, type: 'blue', name: '수원행복 산부인과의원',
-        dept: '산부인과', emergency: false, isNightHoliday: false,
-        operatingInfo: '평일 09:00~18:00 / 토 09:00~13:00',
-        address: '경기도 수원시 권선구 경수대로 340', phone: '031-224-8004',
-        hours: '평일 09:00~18:00 / 토 09:00~13:00',
-        lat: 37.2630, lng: 127.0185
-      },
-      {
-        id: 13, type: 'blue', name: '튼튼속 내과의원',
-        dept: '내과 / 건강검진', emergency: false, isNightHoliday: false,
-        operatingInfo: '평일 08:30~18:00 / 토 08:30~13:00',
-        address: '경기도 수원시 권선구 덕영대로 1190', phone: '031-236-8005',
-        hours: '평일 08:30~18:00 / 토 08:30~13:00',
-        lat: 37.2528, lng: 127.0098
-      },
-      {
-        id: 14, type: 'blue', name: '밝은눈 안과의원',
-        dept: '안과', emergency: false, isNightHoliday: false,
-        operatingInfo: '평일 09:00~18:00 / 토 09:00~13:00',
-        address: '경기도 수원시 권선구 곡반정로 120', phone: '031-227-8006',
-        hours: '평일 09:00~18:00 / 토 09:00~13:00',
-        lat: 37.2448, lng: 127.0255
-      },
-      // 청록색 마커: 수원시 4개 구 보건소 (수원시보건소 공식 홈페이지 2026.12.30 확인)
-      {
-        id: 15, type: 'health', name: '장안구보건소',
+        id: 19, type: 'health', name: '장안구보건소',
         region: '경기 수원',
         dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
         operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
@@ -924,7 +995,7 @@
         lat: 37.30437, lng: 127.01029
       },
       {
-        id: 16, type: 'health', name: '권선구보건소',
+        id: 20, type: 'health', name: '권선구보건소',
         region: '경기 수원',
         dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
         operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
@@ -934,7 +1005,7 @@
         lat: 37.25874, lng: 126.97113
       },
       {
-        id: 17, type: 'health', name: '팔달구보건소',
+        id: 21, type: 'health', name: '팔달구보건소',
         region: '경기 수원',
         dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
         operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
@@ -944,7 +1015,7 @@
         lat: 37.27148, lng: 127.01253
       },
       {
-        id: 18, type: 'health', name: '영통구보건소',
+        id: 22, type: 'health', name: '영통구보건소',
         region: '경기 수원',
         dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
         operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
@@ -956,7 +1027,7 @@
       // 청록색 마커: 수원 외 지역 보건소 15곳 (각 지자체 보건소 공식 홈페이지·지도 2026.12.30 확인 / 행정체크 내장 정보와 동일)
       // 경기 용인 (3)
       {
-        id: 19, type: 'health', name: '처인구보건소', region: '경기 용인',
+        id: 23, type: 'health', name: '처인구보건소', region: '경기 용인',
         dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
         operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
         extraInfo: '예방접종실 031-6193-0067·0069·0070 / 모자보건·일반 문의 1577-1122',
@@ -965,7 +1036,7 @@
         lat: 37.24099, lng: 127.17613
       },
       {
-        id: 20, type: 'health', name: '기흥구보건소', region: '경기 용인',
+        id: 24, type: 'health', name: '기흥구보건소', region: '경기 용인',
         dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
         operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
         extraInfo: '예방접종실 031-6193-0316·0317 / 모자보건·일반 문의 1577-1122',
@@ -974,7 +1045,7 @@
         lat: 37.27261, lng: 127.10640
       },
       {
-        id: 21, type: 'health', name: '수지구보건소', region: '경기 용인',
+        id: 25, type: 'health', name: '수지구보건소', region: '경기 용인',
         dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
         operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
         extraInfo: '예방접종실 031-6193-0805·0807·0808 / 모자보건·일반 문의 1577-1122',
@@ -984,7 +1055,7 @@
       },
       // 경기 화성 (4)
       {
-        id: 22, type: 'health', name: '만세구보건소', region: '경기 화성',
+        id: 26, type: 'health', name: '만세구보건소', region: '경기 화성',
         dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
         operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) · 방문 전 전화 확인',
         extraInfo: '예방접종·모자보건 상담은 대표번호로 문의',
@@ -993,7 +1064,7 @@
         lat: 37.12925, lng: 126.90455
       },
       {
-        id: 23, type: 'health', name: '효행구보건소', region: '경기 화성',
+        id: 27, type: 'health', name: '효행구보건소', region: '경기 화성',
         dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
         operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) · 방문 전 전화 확인',
         extraInfo: '예방접종·모자보건 상담은 대표번호로 문의',
@@ -1002,7 +1073,7 @@
         lat: 37.21702, lng: 126.96106
       },
       {
-        id: 24, type: 'health', name: '병점구보건소', region: '경기 화성',
+        id: 28, type: 'health', name: '병점구보건소', region: '경기 화성',
         dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
         operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) · 방문 전 전화 확인',
         extraInfo: '예방접종·모자보건 상담은 대표번호로 문의',
@@ -1011,7 +1082,7 @@
         lat: 37.20530, lng: 127.03488
       },
       {
-        id: 25, type: 'health', name: '동탄구보건소', region: '경기 화성',
+        id: 29, type: 'health', name: '동탄구보건소', region: '경기 화성',
         dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
         operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) · 방문 전 전화 확인',
         extraInfo: '예방접종·모자보건 상담은 대표번호로 문의',
@@ -1021,7 +1092,7 @@
       },
       // 경기 성남 (3)
       {
-        id: 26, type: 'health', name: '수정구보건소', region: '경기 성남',
+        id: 30, type: 'health', name: '수정구보건소', region: '경기 성남',
         dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
         operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
         extraInfo: '예방접종·모자보건 상담은 대표번호로 문의',
@@ -1030,7 +1101,7 @@
         lat: 37.44429, lng: 127.14415
       },
       {
-        id: 27, type: 'health', name: '중원구보건소', region: '경기 성남',
+        id: 31, type: 'health', name: '중원구보건소', region: '경기 성남',
         dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
         operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
         extraInfo: '예방접종·모자보건 상담은 대표번호로 문의',
@@ -1039,7 +1110,7 @@
         lat: 37.44188, lng: 127.17062
       },
       {
-        id: 28, type: 'health', name: '분당구보건소', region: '경기 성남',
+        id: 32, type: 'health', name: '분당구보건소', region: '경기 성남',
         dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
         operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
         extraInfo: '예방접종·모자보건 상담은 대표번호로 문의',
@@ -1049,7 +1120,7 @@
       },
       // 경기 안양 (2)
       {
-        id: 29, type: 'health', name: '만안구보건소', region: '경기 안양',
+        id: 33, type: 'health', name: '만안구보건소', region: '경기 안양',
         dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
         operatingInfo: '방문 전 전화 확인 (운영시간은 보건소 홈페이지·전화 문의)',
         extraInfo: '예방접종실 031-8045-3208·7904 / 모자보건 상담은 대표번호로 문의',
@@ -1058,7 +1129,7 @@
         lat: 37.38584, lng: 126.93295
       },
       {
-        id: 30, type: 'health', name: '동안구보건소', region: '경기 안양',
+        id: 34, type: 'health', name: '동안구보건소', region: '경기 안양',
         dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
         operatingInfo: '방문 전 전화 확인 (운영시간은 보건소 홈페이지·전화 문의)',
         extraInfo: '예방접종실 031-8045-4400·4861 / 모자보건 상담은 대표번호로 문의',
@@ -1068,7 +1139,7 @@
       },
       // 경기 안산 (2)
       {
-        id: 31, type: 'health', name: '상록수보건소', region: '경기 안산',
+        id: 35, type: 'health', name: '상록수보건소', region: '경기 안산',
         dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
         operatingInfo: '방문 전 전화 확인 (운영시간은 보건소 홈페이지·전화 문의)',
         extraInfo: '예방접종·모자보건 상담은 대표번호로 문의 (시 콜센터 1666-1234)',
@@ -1077,7 +1148,7 @@
         lat: 37.30033, lng: 126.84503
       },
       {
-        id: 32, type: 'health', name: '단원보건소', region: '경기 안산',
+        id: 36, type: 'health', name: '단원보건소', region: '경기 안산',
         dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
         operatingInfo: '방문 전 전화 확인 (운영시간은 보건소 홈페이지·전화 문의)',
         extraInfo: '예방접종·모자보건 상담은 대표번호로 문의 (시 콜센터 1666-1234)',
@@ -1087,7 +1158,7 @@
       },
       // 전북 김제 (1)
       {
-        id: 33, type: 'health', name: '김제시보건소', region: '전북 김제',
+        id: 37, type: 'health', name: '김제시보건소', region: '전북 김제',
         dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
         operatingInfo: '월~금 09:00~18:00 / 일·공휴일 휴무 · 예방접종 09:00~11:40, 13:00~16:00',
         extraInfo: '모자보건실 063-540-1320·1323 / 예방접종실 063-540-1369·6254',
@@ -1581,7 +1652,7 @@
         });
       }
       const pinClass = isNightHoliday ? 'pin-night' : (type === 'red' ? 'pin-red' : 'pin-blue');
-      const iconName = isNightHoliday ? 'fa-moon' : (emergency ? 'fa-truck-medical' : (type === 'red' ? 'fa-baby' : 'fa-hospital'));
+      const iconName = emergency ? 'fa-truck-medical' : (isNightHoliday ? 'fa-moon' : (type === 'red' ? 'fa-baby' : 'fa-hospital'));
       return L.divIcon({
         className: '',
         html: `<div class="custom-pin ${pinClass}" style="width:36px;height:36px;"><i class="fa-solid ${iconName} text-sm"></i></div>`,
@@ -1640,13 +1711,14 @@
 
       sortedByDistance.forEach(({ h, dist }) => {
         const distText = formatDistance(dist);
+        const badgeLabel = h.badge || (h.type === 'health' ? '🏥 보건소' : (h.isNightHoliday ? '🌙 야간·휴일 진료' : (h.type === 'red' ? '소아청소년과' : '일반 병의원')));
         const badgeHtml = h.type === 'health'
-          ? '<span class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-teal-100 text-teal-800 border border-teal-200">🏥 보건소</span>'
+          ? `<span class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-teal-100 text-teal-800 border border-teal-200">${badgeLabel}</span>`
           : (h.isNightHoliday
-              ? '<span class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">🌙 야간·휴일 진료</span>'
+              ? `<span class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">${badgeLabel}</span>`
               : (h.type === 'red'
-                  ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700">소아/가정의학</span>'
-                  : '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700">일반 병의원</span>'));
+                  ? `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700">${badgeLabel}</span>`
+                  : `<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700">${badgeLabel}</span>`));
 
         const popupHtml = `
           <div style="min-width:220px; font-family:'Noto Sans KR',sans-serif;">
@@ -1692,7 +1764,7 @@
             </div>
             <h4 class="text-base font-extrabold text-slate-900">${h.name}</h4>
             <p class="text-xs font-bold text-amber-800 mt-1"><i class="fa-regular fa-clock mr-1"></i>${h.operatingInfo}</p>
-            ${h.extraInfo ? `<p class="text-xs font-bold text-teal-700 mt-0.5"><i class="fa-solid fa-syringe mr-1"></i>${h.extraInfo}</p>` : ''}
+            ${h.extraInfo ? `<p class="text-xs font-bold text-teal-700 mt-0.5"><i class="fa-solid fa-circle-info mr-1"></i>${h.extraInfo}</p>` : ''}
             <p class="text-xs text-slate-600 mt-0.5"><i class="fa-solid fa-location-dot text-slate-400 mr-1"></i>${h.address}</p>
           </div>
           <div class="flex items-center justify-between pt-2 border-t border-slate-100">
