@@ -4,19 +4,19 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>우리아이 케어 - 신생아 통합 돌봄</title>
-  <meta name="description" content="주변 병의원 지도, 신생아 30대 증상 대처법, 예방접종·검진 D-Day, 돌봄 기록, 출산 후 행정 체크리스트를 한곳에서 확인하세요." />
+  <meta name="description" content="주변 병의원 지도, 신생아 30가지 증상 대처법, 예방접종·검진 D-Day, 돌봄 기록, 출산 후 행정 체크리스트를 한곳에서 확인하세요." />
   <!-- Open Graph (카카오톡 링크 미리보기) -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="우리아이 케어" />
   <meta property="og:title" content="우리아이 케어 - 신생아 통합 돌봄 가이드" />
-  <meta property="og:description" content="주변 병의원 지도, 신생아 30대 증상 대처법, 예방접종·검진 D-Day, 돌봄 기록, 출산 후 행정 체크리스트를 한곳에서 확인하세요." />
+  <meta property="og:description" content="주변 병의원 지도, 신생아 30가지 증상 대처법, 예방접종·검진 D-Day, 돌봄 기록, 출산 후 행정 체크리스트를 한곳에서 확인하세요." />
   <meta property="og:url" content="https://dasami12-code.github.io/our-baby-care/" />
   <meta property="og:image" content="https://dasami12-code.github.io/our-baby-care/og-image.jpg" />
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="우리아이 케어 - 신생아 통합 돌봄 가이드" />
-  <meta name="twitter:description" content="주변 병의원 지도, 신생아 30대 증상 대처법, 예방접종·검진 D-Day, 돌봄 기록, 출산 후 행정 체크리스트를 한곳에서 확인하세요." />
+  <meta name="twitter:description" content="주변 병의원 지도, 신생아 30가지 증상 대처법, 예방접종·검진 D-Day, 돌봄 기록, 출산 후 행정 체크리스트를 한곳에서 확인하세요." />
   <meta name="twitter:image" content="https://dasami12-code.github.io/our-baby-care/og-image.jpg" />
   <!-- 모바일 웹앱 메타태그 -->
   <meta name="theme-color" content="#2563EB" />
@@ -117,7 +117,7 @@
           <i class="fa-solid fa-hospital mr-1"></i>병의원 지도
         </button>
         <button onclick="switchTab('symptom')" id="nav-pc-symptom" class="px-3.5 py-2 rounded-xl text-sm font-bold transition-all text-slate-700 hover:bg-white">
-          <i class="fa-solid fa-notes-medical mr-1"></i>30대 증상
+          <i class="fa-solid fa-notes-medical mr-1"></i>30가지 증상
         </button>
         <button onclick="switchTab('schedule')" id="nav-pc-schedule" class="px-3.5 py-2 rounded-xl text-sm font-bold transition-all text-slate-700 hover:bg-white">
           <i class="fa-solid fa-calendar-check mr-1"></i>접종·검진
@@ -145,7 +145,7 @@
         </button>
         <button onclick="switchTab('symptom')" id="nav-mob-symptom" class="flex flex-col items-center justify-center py-2 rounded-2xl text-slate-600 font-medium transition">
           <i class="fa-solid fa-notes-medical text-base mb-0.5"></i>
-          <span class="text-[11px] leading-tight">30대증상</span>
+          <span class="text-[11px] leading-tight whitespace-nowrap">30가지증상</span>
         </button>
         <button onclick="switchTab('schedule')" id="nav-mob-schedule" class="flex flex-col items-center justify-center py-2 rounded-2xl text-slate-600 font-medium transition">
           <i class="fa-solid fa-calendar-check text-base mb-0.5"></i>
@@ -251,11 +251,11 @@
       </div>
     </section>
 
-    <!-- ==================== 탭 2: 신생아 30대 이상증상 가이드 ==================== -->
+    <!-- ==================== 탭 2: 신생아 30가지 이상증상 가이드 ==================== -->
     <section id="tab-symptom" class="hidden fade-in space-y-4">
       <div class="bg-white rounded-3xl p-4 shadow-sm border border-gray-100 space-y-3">
         <div>
-          <h2 class="text-lg font-extrabold text-gray-800 flex items-center gap-2">
+          <h2 class="text-lg font-extrabold text-gray-800 flex items-center gap-2 break-keep">
             <i class="fa-solid fa-stethoscope text-emerald-500"></i>
             신생아 자주 나타나는 이상증상 30가지
           </h2>
@@ -268,13 +268,9 @@
           <input type="text" id="symptom-search" oninput="renderSymptoms()" placeholder="증상 이름 검색 (예: 발열, 황달, 구토, 기저귀)..." class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-400 focus:bg-white transition" />
         </div>
 
-        <!-- 카테고리 필터 -->
-        <div class="flex gap-2 overflow-x-auto pb-1">
-          <button onclick="filterSymptoms('전체')" id="sfilter-전체" class="px-4 py-2 rounded-xl text-sm font-bold bg-teal-600 text-white whitespace-nowrap shadow-sm">전체 (30)</button>
-          <button onclick="filterSymptoms('응급/호흡')" id="sfilter-응급/호흡" class="px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 whitespace-nowrap">응급/호흡</button>
-          <button onclick="filterSymptoms('발열/소화')" id="sfilter-발열/소화" class="px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 whitespace-nowrap">발열/소화</button>
-          <button onclick="filterSymptoms('피부/외형')" id="sfilter-피부/외형" class="px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 whitespace-nowrap">피부/외형</button>
-          <button onclick="filterSymptoms('기타')" id="sfilter-기타" class="px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 whitespace-nowrap">기타</button>
+        <!-- 카테고리 필터 (7개 · 전체 버튼 없음 · 기본 선택: 응급) -->
+        <div id="symptom-filter-bar" class="flex gap-2 overflow-x-auto pb-1">
+          <!-- JS로 7개 카테고리 버튼(건수 포함) 렌더링 -->
         </div>
 
         <!-- 위급도 안내 -->
@@ -284,6 +280,9 @@
           <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">🏠 가정 내 경과 관찰</span>
         </div>
       </div>
+
+      <!-- 현재 카테고리/검색 결과 안내 -->
+      <p id="symptom-result-info" class="text-xs font-extrabold text-teal-700 px-1"></p>
 
       <!-- 증상 카드 그리드 -->
       <div id="symptom-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
@@ -674,67 +673,67 @@
     // 2. 데이터 정의: 신생아 이상증상 30가지
     // =========================================================================
     const symptomsData = [
-      { id: 1, name: '발열', category: '발열/소화', urgency: 'emergency', icon: 'fa-temperature-high',
+      { id: 1, name: '발열', category: '발열', urgency: 'emergency', icon: 'fa-temperature-high',
         feature: '신생아의 체온이 38.0℃ 이상(항문/귀 측정 기준) 올라가는 상태입니다. 생후 100일 미만은 발열 자체가 심각한 감염의 신호일 수 있습니다.',
         steps: ['옷을 얇게 입히고 실내 온도를 22~24℃로 시원하게 유지합니다.', '미지근한 물(30℃ 내외)에 적신 수건으로 몸을 부드럽게 닦아줍니다.', '수분을 보충하기 위해 수유를 소량씩 자주 시도합니다.', '임의로 해열제를 먹이지 말고 즉시 병원으로 이동합니다.'],
         redFlag: '생후 100일 미만 아기가 38℃ 이상 열이 날 때, 열과 함께 처짐·수유 거부·발진·호흡곤란이 동반될 때 즉시 응급실로 가세요.' },
-      { id: 2, name: '황달', category: '피부/외형', urgency: 'warning', icon: 'fa-sun',
+      { id: 2, name: '황달', category: '소화', urgency: 'warning', icon: 'fa-sun',
         feature: '혈중 빌리루빈 수치가 높아져 눈 흰자위와 얼굴, 가슴 피부가 노랗게 변하는 증상입니다. 생리적 황달은 보통 생후 2~3일경 나타나 1~2주 내 호전됩니다.',
         steps: ['자연광(창가 햇빛이 드는 밝은 곳)에서 피부와 눈 색깔을 매일 확인합니다.', '수유를 하루 8~12회 충분히 하여 대소변으로 빌리루빈 배출을 돕습니다.', '황달이 얼굴에서 배·다리 쪽으로 내려오는지 범위를 기록합니다.'],
         redFlag: '생후 24시간 이내에 황달이 시작되거나, 2주 이상 지속될 때, 회색빛 대변을 보거나 아기가 잘 안 먹고 축 처질 때 즉시 진료가 필요합니다.' },
-      { id: 3, name: '구토/게워냄', category: '발열/소화', urgency: 'observe', icon: 'fa-droplet',
+      { id: 3, name: '구토/게워냄', category: '소화', urgency: 'observe', icon: 'fa-droplet',
         feature: '수유 후 입가로 우유가 흘러나오는 게워냄은 신생아에게 흔하지만, 멀리 뿜어내는 분수 토는 주의가 필요합니다.',
         steps: ['수유 후 최소 15~20분간 세워 안고 등을 가볍게 두드려 트림을 시킵니다.', '토한 직후에는 기도가 막히지 않도록 고개를 옆으로 돌려 눕힙니다.', '수유 양을 한 번에 많이 주지 말고 조금씩 나누어 먹입니다.'],
         redFlag: '초록색(담즙)이나 피가 섞인 토를 할 때, 분수처럼 뿜어내는 구토가 반복될 때, 소변량이 급격히 줄 때 즉시 병원에 가세요.' },
-      { id: 4, name: '설사', category: '발열/소화', urgency: 'warning', icon: 'fa-poop',
+      { id: 4, name: '설사', category: '소화', urgency: 'warning', icon: 'fa-poop',
         feature: '평소보다 묽은 물변을 하루에 여러 번 보거나 시큼하고 악취가 나는 변을 보는 증상입니다.',
         steps: ['탈수를 막기 위해 모유나 분유를 평소처럼(또는 조금씩 자주) 먹입니다.', '배변 후에는 물로 깨끗이 씻기고 잘 말려 기저귀 발진을 예방합니다.', '기저귀에 묻은 변 사진을 찍어 소아과 진료 시 보여줍니다.'],
         redFlag: '변에 피나 점액이 섞여 나올 때, 하루 6회 이상 물설사를 하며 입술이 마르고 눈물이 안 날 때(탈수) 즉시 병원에 가세요.' },
-      { id: 5, name: '변비', category: '발열/소화', urgency: 'observe', icon: 'fa-circle-pause',
+      { id: 5, name: '변비', category: '소화', urgency: 'observe', icon: 'fa-circle-pause',
         feature: '대변을 며칠간 보지 못하거나, 딱딱한 변을 보며 얼굴이 빨개질 정도로 힘들어하는 상태입니다.',
         steps: ['배꼽 주변을 시계 방향으로 부드럽게 마사지해 장 운동을 돕습니다.', '다리를 자전거 타듯이 천천히 움직여 줍니다.', '분유 수유 시 물의 양과 분유 농도가 정확한지 다시 확인합니다.'],
         redFlag: '변을 볼 때마다 피가 묻어 나오거나, 배가 딱딱하게 부풀고 구토가 동반될 때, 5일 이상 변을 못 보고 보챌 때 병원을 방문하세요.' },
-      { id: 6, name: '기저귀 발진', category: '피부/외형', urgency: 'observe', icon: 'fa-baby',
+      { id: 6, name: '기저귀 발진', category: '피부', urgency: 'observe', icon: 'fa-baby',
         feature: '기저귀가 닿는 엉덩이·사타구니 피부가 붉어지고 따가워하며 오돌토돌한 발진이 올라오는 증상입니다.',
         steps: ['기저귀를 자주 갈아주고, 물티슈 대신 미온수로 씻긴 뒤 완전히 말려줍니다.', '하루 몇 차례 기저귀를 벗겨 통풍(공기 목욕)을 시켜줍니다.', '소아과에서 권장하는 징크옥사이드 성분 발진 연고를 얇게 바릅니다.'],
         redFlag: '발진 부위에 진물이나 고름이 생길 때, 붉은 반점이 퍼지며 수포가 잡히거나 3일 이상 호전되지 않을 때 진료가 필요합니다.' },
-      { id: 7, name: '태열/아토피', category: '피부/외형', urgency: 'observe', icon: 'fa-allergies',
+      { id: 7, name: '태열/아토피', category: '피부', urgency: 'observe', icon: 'fa-allergies',
         feature: '생후 1~2개월경 양 볼이나 이마에 붉은 좁쌀 모양 발진이 오르며 가려워하는 증상입니다.',
         steps: ['실내 온도는 20~22℃, 습도는 50~60%로 시원하고 촉촉하게 유지합니다.', '미지근한 물로 가볍게 씻긴 뒤 3분 이내에 순한 보습제를 충분히 발라줍니다.', '아기 손톱을 짧게 깎아 피부를 긁어 상처 내지 않도록 합니다.'],
         redFlag: '피부가 갈라지고 진물이 나거나 밤에 잠을 못 잘 정도로 심하게 가려워할 때 소아과 상담이 필요합니다.' },
-      { id: 8, name: '배앓이(영아산통)', category: '발열/소화', urgency: 'observe', icon: 'fa-face-sad-cry',
+      { id: 8, name: '배앓이(영아산통)', category: '소화', urgency: 'observe', icon: 'fa-face-sad-cry',
         feature: '주로 저녁이나 새벽 시간에 다리를 배 쪽으로 끌어당기며 1~3시간씩 자지러지게 우는 현상입니다.',
         steps: ['아기를 따뜻하게 안아 흔들어주거나 배를 시계 방향으로 부드럽게 쓸어줍니다.', '젖병을 사용할 때는 공기가 덜 들어가는 배앓이 방지 젖병을 사용해 봅니다.', '백색소음(드라이기 소리, 빗소리 등)을 들려주어 안정을 돕습니다.'],
         redFlag: '우는 중간에 축 처지거나, 젤리 같은 혈변·구토·발열이 동반되면 장중첩증 등 응급질환일 수 있어 즉시 응급실로 가세요.' },
-      { id: 9, name: '코막힘', category: '응급/호흡', urgency: 'observe', icon: 'fa-head-side-mask',
+      { id: 9, name: '코막힘', category: '호흡', urgency: 'observe', icon: 'fa-head-side-mask',
         feature: '신생아는 코로만 숨을 쉬기 때문에 콧속이 좁거나 코딱지가 생기면 킁킁거리고 수유를 힘들어합니다.',
         steps: ['실내 습도를 50~60%로 유지해 콧속이 건조하지 않게 합니다.', '생리식염수를 콧속에 1~2방울 떨어뜨려 코딱지를 불린 후 부드럽게 빼줍니다.', '수유 전 코막힘을 먼저 해결해 주면 편하게 먹을 수 있습니다.'],
         redFlag: '코를 벌렁거리며 숨쉬기 힘들어하거나, 갈비뼈 아래가 쑥쑥 들어갈 정도로 호흡이 거칠 때 즉시 병원에 가세요.' },
-      { id: 10, name: '기침', category: '응급/호흡', urgency: 'warning', icon: 'fa-lungs-virus',
+      { id: 10, name: '기침', category: '호흡', urgency: 'warning', icon: 'fa-lungs-virus',
         feature: '신생아에게 반복되는 기침은 모세기관지염, 감기, RSV 감염 등의 초기 신호일 수 있습니다.',
         steps: ['실내 공기를 쾌적하고 촉촉하게 유지하고, 수분을 충분히 공급합니다.', '아기 주변에서 담배 연기나 강한 향수·먼지를 철저히 차단합니다.', '기침할 때의 소리(컹컹거리는지, 가래 끓는지)를 휴대폰으로 녹음해 둡니다.'],
         redFlag: '100일 미만 아기가 잦은 기침을 할 때, 발열이 동반되거나 기침 후 토하고 숨을 헐떡일 때 즉시 진료받으세요.' },
-      { id: 11, name: '호흡곤란/쌕쌕거림', category: '응급/호흡', urgency: 'emergency', icon: 'fa-lungs',
+      { id: 11, name: '호흡곤란/쌕쌕거림', category: '응급', urgency: 'emergency', icon: 'fa-lungs',
         feature: '숨을 쉴 때 쌕쌕거리는 소리(천명)가 나거나 분당 60회 이상 빠르게 숨을 쉬는 위급한 상태입니다.',
         steps: ['아기의 옷을 느슨하게 풀어 가슴과 목 주변을 편안하게 해줍니다.', '입안에 이물질이나 구토물이 없는지 확인합니다.', '지체하지 말고 119에 연락하거나 가장 가까운 응급실로 즉시 이동합니다.'],
         redFlag: '숨 쉴 때 갈비뼈 사이와 쇄골 위가 쑥 들어가거나, 입술이 파래지고 10초 이상 숨을 멈추면 초응급 상황입니다.' },
-      { id: 12, name: '눈곱/눈물', category: '기타', urgency: 'observe', icon: 'fa-eye',
+      { id: 12, name: '눈곱/눈물', category: '외형', urgency: 'observe', icon: 'fa-eye',
         feature: '눈물이 고이거나 노란 눈곱이 자주 끼는 증상으로, 신생아 비루관(눈물길) 폐쇄나 결막염일 수 있습니다.',
         steps: ['손을 깨끗이 씻은 뒤 생리식염수를 적신 멸균 거즈로 눈 안쪽에서 바깥쪽으로 닦아줍니다.', '양쪽 눈은 반드시 다른 거즈를 사용해 감염이 옮지 않게 합니다.', '소아과 안내에 따라 눈 안쪽(콧등 옆)을 부드럽게 마사지합니다.'],
         redFlag: '눈이 심하게 붓고 충혈되거나, 노란 고름 같은 눈곱이 계속 나오면 즉시 소아과나 안과 진료를 받으세요.' },
-      { id: 13, name: '배꼽 염증/진물', category: '피부/외형', urgency: 'warning', icon: 'fa-bandage',
+      { id: 13, name: '배꼽 염증/진물', category: '외형', urgency: 'warning', icon: 'fa-bandage',
         feature: '배꼽이 떨어진 뒤에도 진물이 계속 나거나 배꼽 주변이 붉게 붓고 악취가 나는 증상입니다.',
         steps: ['기저귀 윗부분을 접어 배꼽에 닿지 않게 하고 통풍을 잘 시켜줍니다.', '목욕 후에는 배꼽 주변 물기를 면봉이나 거즈로 톡톡 두드려 완전히 말립니다.', '임의로 연고나 파우더를 바르지 말고 병원에서 확인받습니다.'],
         redFlag: '배꼽 주변 피부가 붉게 퍼지거나 만졌을 때 뜨겁고 아기가 울며 열이 날 때 즉시 병원에 가세요.' },
-      { id: 14, name: '경련/경기', category: '응급/호흡', urgency: 'emergency', icon: 'fa-bolt',
+      { id: 14, name: '경련/경기', category: '응급', urgency: 'emergency', icon: 'fa-bolt',
         feature: '눈이 한쪽으로 돌아가거나 초점을 잃고, 온몸이 뻣뻣해지며 규칙적으로 떨리는 증상입니다.',
         steps: ['아기를 평평하고 안전한 곳에 눕히고 구토물이 기도를 막지 않게 고개를 옆으로 돌립니다.', '경련하는 아기를 꽉 붙잡거나 입에 손가락·약·물을 절대 넣지 않습니다.', '휴대폰으로 경련 모습과 지속 시간을 기록하며 119에 신고합니다.'],
         redFlag: '모든 신생아 경련은 즉시 응급실 진료가 필요합니다. 특히 5분 이상 지속되거나 청색증이 오면 매우 위급합니다.' },
-      { id: 15, name: '탈수 증상', category: '응급/호흡', urgency: 'emergency', icon: 'fa-glass-water-droplet',
+      { id: 15, name: '탈수 증상', category: '응급', urgency: 'emergency', icon: 'fa-glass-water-droplet',
         feature: '수유량 감소, 구토, 설사 등으로 몸속 수분이 부족해진 위험한 상태입니다.',
         steps: ['기저귀가 젖은 횟수를 체크합니다(신생아는 보통 하루 6회 이상 소변 기저귀 배출).', '아기가 의식이 또렷하다면 소량씩 자주 수유를 시도합니다.', '탈수가 의심되면 지체 없이 소아과나 응급실을 방문합니다.'],
         redFlag: '8시간 이상 소변을 보지 않거나, 울어도 눈물이 없고 입술이 바짝 마르며 대천문(숨구멍)이 푹 꺼졌을 때 즉시 응급실로 가세요.' },
-      { id: 16, name: '수유 거부', category: '발열/소화', urgency: 'warning', icon: 'fa-bottle-droplet',
+      { id: 16, name: '수유 거부', category: '기타', urgency: 'warning', icon: 'fa-bottle-droplet',
         feature: '평소보다 먹는 양이 절반 이하로 줄거나 젖병/모유를 완강하게 거부하는 증상입니다.',
         steps: ['아기의 체온을 측정해 열이 있는지 먼저 확인합니다.', '입안(아구창 등)이나 코막힘 때문에 빨기 힘들어하지 않는지 살핍니다.', '강제로 먹이지 말고 휴식을 취한 뒤 30분~1시간 후 다시 시도합니다.'],
         redFlag: '반나절 이상 거의 먹지 못하고 축 처지거나, 소변량이 크게 줄고 열이 동반되면 즉시 병원에 가세요.' },
@@ -742,19 +741,19 @@
         feature: '수유, 기저귀 교체, 안아주기 등 모든 방법으로도 달래지지 않고 평소와 다른 날카로운 울음을 지속하는 상태입니다.',
         steps: ['옷을 벗겨 벌레 물림, 손가락/발가락에 머리카락이 감기지 않았는지(모발 지혈대) 확인합니다.', '체온을 재고 배가 딱딱하지 않은지 부드럽게 만져봅니다.', '조용하고 어두운 환경에서 아기를 가슴에 밀착해 안아줍니다.'],
         redFlag: '평소와 다른 찢어지는 듯한 고음의 울음이 2시간 이상 멈추지 않거나, 구토·발열·처짐이 동반될 때 즉시 진료받으세요.' },
-      { id: 18, name: '처짐/무기력', category: '응급/호흡', urgency: 'emergency', icon: 'fa-bed',
+      { id: 18, name: '처짐/무기력', category: '응급', urgency: 'emergency', icon: 'fa-bed',
         feature: '아기가 평소와 달리 깨워도 잘 일어나지 않고, 팔다리에 힘이 없이 축 늘어지는 매우 위험한 신호입니다.',
         steps: ['체온을 재서 고열이나 저체온이 있는지 즉시 확인합니다.', '이름을 부르거나 발바닥을 부드럽게 자극해 반응을 봅니다.', '반응이 약하거나 계속 잠만 자려 하면 즉시 응급실로 이동합니다.'],
         redFlag: '눈을 맞추지 못하고 수유조차 못 할 정도로 축 처지면 패혈증·수막염 등 중증 질환 가능성이 있으므로 지체 없이 응급실에 가세요.' },
-      { id: 19, name: '피부 발진/두드러기', category: '피부/외형', urgency: 'warning', icon: 'fa-braille',
+      { id: 19, name: '피부 발진/두드러기', category: '피부', urgency: 'warning', icon: 'fa-braille',
         feature: '온몸이나 특정 부위에 붉은 반점, 부풀어 오른 팽진(두드러기)이 갑자기 올라오는 증상입니다.',
         steps: ['최근 바꾼 로션, 세제, 엄마의 음식 등 원인이 될 만한 요소를 점검합니다.', '발진 부위를 긁지 않도록 하고 시원한 환경을 유지합니다.', '시간이 지나며 번지는지 확인하기 위해 스마트폰으로 사진을 남겨둡니다.'],
         redFlag: '발진과 함께 입술·눈 주위가 붓거나, 쌕쌕거림·호흡곤란·발열이 동반되면 즉시 응급실로 가세요.' },
-      { id: 20, name: '청색증', category: '응급/호흡', urgency: 'emergency', icon: 'fa-heart-crack',
+      { id: 20, name: '청색증', category: '응급', urgency: 'emergency', icon: 'fa-heart-crack',
         feature: '산소가 부족해져 입술, 혀, 손톱, 얼굴 피부가 푸르스름하거나 보랏빛으로 변하는 응급 증상입니다.',
         steps: ['추워서 손발만 일시적으로 파란지, 입술과 혀(중심 청색증)가 파란지 즉시 구분합니다.', '입술이나 혀가 파랗다면 지체 없이 119에 신고하고 응급실로 향합니다.', '호흡이 없다면 안내에 따라 영아 심폐소생술을 준비합니다.'],
         redFlag: '입술·혀·얼굴이 파래지는 것은 심장이나 호흡기 응급 상황입니다. 1분 1초가 중요하니 즉시 119를 부르세요.' },
-      { id: 21, name: '딸꾹질', category: '기타', urgency: 'observe', icon: 'fa-face-surprise',
+      { id: 21, name: '딸꾹질', category: '호흡', urgency: 'observe', icon: 'fa-face-surprise',
         feature: '신생아는 횡격막이 미성숙해 온도 변화나 수유 후 딸꾹질을 매우 자주 합니다. 대부분 자연스러운 현상입니다.',
         steps: ['따뜻한 물에 적신 손수건을 발에 대주거나 양말을 신겨 체온을 따뜻하게 해줍니다.', '수유 중이라면 모유나 분유를 한두 모금 더 먹여봅니다.', '아기를 세워 안고 등을 부드럽게 쓸어줍니다.'],
         redFlag: '특별히 위험하지 않지만, 딸꾹질이 1시간 이상 멈추지 않고 수유와 수면을 심하게 방해하면 소아과에 문의하세요.' },
@@ -762,35 +761,35 @@
         feature: '감기 기운이 있거나 평소보다 유난히 보채면서 한쪽 귀를 자주 비비고 잡아당기는 증상입니다.',
         steps: ['체온을 확인하고 수유 시 아기의 머리를 살짝 높여 귀의 압력을 줄여줍니다.', '면봉으로 귀 안을 절대 파지 말고 겉에 묻은 이물질만 닦아줍니다.', '정확한 확인을 위해 소아과에서 고막 검사를 받습니다.'],
         redFlag: '귀에서 노란 진물이나 피가 나오거나, 고열과 심한 보챔이 밤새 계속될 때 즉시 진료받으세요.' },
-      { id: 23, name: '아구창(입안 백태)', category: '발열/소화', urgency: 'warning', icon: 'fa-tooth',
+      { id: 23, name: '아구창(입안 백태)', category: '소화', urgency: 'warning', icon: 'fa-tooth',
         feature: '입안 볼 안쪽이나 혀, 잇몸에 우유 찌꺼기 같은 하얀 막이 생겨 잘 닦이지 않는 곰팡이(칸디다) 감염입니다.',
         steps: ['억지로 긁어내면 피가 나고 아기가 아파하므로 강제로 닦지 않습니다.', '젖병 꼭지와 공갈젖꼭지를 매일 철저히 열탕 소독합니다.', '소아과에서 처방받은 항진균제(니스타틴 등)를 정해진 기간 동안 발라줍니다.'],
         redFlag: '통증 때문에 수유를 거부하거나 입안 백태가 점점 두껍고 넓게 퍼지면 소아과 진료가 필요합니다.' },
-      { id: 24, name: '혈변', category: '발열/소화', urgency: 'emergency', icon: 'fa-droplet-slash',
+      { id: 24, name: '혈변', category: '응급', urgency: 'emergency', icon: 'fa-droplet-slash',
         feature: '기저귀에 선홍색 피, 실피, 또는 검붉은 젤리 형태의 변이 묻어 나오는 증상입니다.',
         steps: ['당황하지 말고 혈변이 묻은 기저귀를 그대로 챙기거나 선명한 사진을 찍어둡니다.', '아기의 배가 딱딱한지, 열이 나거나 처지는지 전신 상태를 확인합니다.', '혈변의 양과 빈도를 메모하여 소아과나 응급실에 갑니다.'],
         redFlag: '피의 양이 많거나, 딸기잼/토마토케첩 같은 젤리 모양 혈변과 심한 울음·구토가 동반되면 즉시 응급실로 가세요.' },
-      { id: 25, name: '복부 팽만', category: '발열/소화', urgency: 'warning', icon: 'fa-circle',
+      { id: 25, name: '복부 팽만', category: '소화', urgency: 'warning', icon: 'fa-circle',
         feature: '수유 중 공기를 많이 삼켜 배가 빵빵해지기도 하지만, 장 폐색 등 이상 신호일 수도 있습니다.',
         steps: ['수유 후 트림을 충분히 시켜주고, 배를 부드럽게 시계 방향으로 마사지해 줍니다.', '다리를 배 쪽으로 살짝 구부렸다 펴주는 체조로 가스 배출을 돕습니다.', '평소 배의 단단함과 비교해 봅니다.'],
         redFlag: '배가 북처럼 딱딱하고 만지면 자지러지게 울 때, 구토와 함께 대변·방귀가 전혀 나오지 않을 때 즉시 응급실로 가세요.' },
-      { id: 26, name: '땀띠', category: '피부/외형', urgency: 'observe', icon: 'fa-temperature-arrow-up',
+      { id: 26, name: '땀띠', category: '피부', urgency: 'observe', icon: 'fa-temperature-arrow-up',
         feature: '목 접히는 곳, 등, 이마 등 땀이 많이 차는 부위에 투명하거나 붉은 작은 물집이 무리 지어 생기는 증상입니다.',
         steps: ['실내 온도를 시원하게 낮추고(22℃ 내외) 땀 흡수가 잘되는 얇은 면옷을 입힙니다.', '땀을 흘리면 즉시 미지근한 물로 씻기고 완전히 말려줍니다.', '오일이나 두꺼운 크림은 땀구멍을 막으므로 가볍고 산뜻한 수딩젤·로션을 사용합니다.'],
         redFlag: '땀띠 부위를 긁어 고름이 잡히거나(농가진), 붉게 부어오르며 열이 나면 소아과 진료를 받으세요.' },
-      { id: 27, name: '사두증/사경', category: '피부/외형', urgency: 'observe', icon: 'fa-arrows-left-right',
+      { id: 27, name: '사두증/사경', category: '외형', urgency: 'observe', icon: 'fa-arrows-left-right',
         feature: '한쪽으로만 고개를 돌려 자서 머리 모양이 비대칭이 되거나(사두증), 목 근육이 뭉쳐 고개가 기울어지는 증상(사경)입니다.',
         steps: ['수유할 때나 재울 때 머리 방향을 좌우 번갈아 가며 바꿔줍니다.', '깨어 있을 때는 엎드려 놀기(터미타임)를 하루 몇 분씩 안전하게 연습합니다.', '아기가 잘 안 보는 방향에서 장난감이나 엄마 목소리로 시선을 유도합니다.'],
         redFlag: '목 옆에 딱딱한 멍울이 만져지거나, 생후 2~3개월이 지나도 한쪽으로만 고개를 심하게 돌리면 소아과·재활의학과 진료를 받으세요.' },
-      { id: 28, name: '서혜부/배꼽 탈장', category: '피부/외형', urgency: 'warning', icon: 'fa-shield-halved',
+      { id: 28, name: '서혜부/배꼽 탈장', category: '외형', urgency: 'warning', icon: 'fa-shield-halved',
         feature: '울거나 배에 힘을 줄 때 배꼽이나 사타구니(서혜부)가 볼록하게 튀어나오는 증상입니다.',
         steps: ['배꼽 탈장은 대부분 돌 전후로 자연히 좋아지므로 누르거나 동전을 붙이지 말고 관찰합니다.', '사타구니 부위가 볼록해졌다면 누웠을 때 부드럽게 들어가는지 확인합니다.', '진료 시 정확히 설명할 수 있도록 튀어나온 모습을 사진으로 찍어둡니다.'],
         redFlag: '튀어나온 부위가 딱딱해져 들어가지 않고, 색이 검붉게 변하며 아기가 심하게 울고 구토하면 즉시 응급실로 가세요.' },
-      { id: 29, name: '비듬/지루성 피부염', category: '피부/외형', urgency: 'observe', icon: 'fa-snowflake',
+      { id: 29, name: '비듬/지루성 피부염', category: '피부', urgency: 'observe', icon: 'fa-snowflake',
         feature: '두피나 눈썹 주변에 노란 기름진 딱지(신생아 쇠똥)나 하얀 비듬이 두껍게 앉는 흔한 증상입니다.',
         steps: ['손톱으로 억지로 뜯어내면 2차 감염 위험이 있으므로 절대 뜯지 마세요.', '목욕 전 베이비 오일을 살짝 발라 10~15분 불린 뒤 순한 아기 샴푸로 살살 씻겨줍니다.', '목욕 후 부드러운 빗으로 살살 빗어 떨어진 각질만 제거합니다.'],
         redFlag: '딱지 부위가 붉어지고 진물이나 악취가 나거나, 얼굴과 몸 전체로 심하게 번지면 소아과 처방을 받으세요.' },
-      { id: 30, name: '저체온증', category: '응급/호흡', urgency: 'emergency', icon: 'fa-temperature-low',
+      { id: 30, name: '저체온증', category: '발열', urgency: 'emergency', icon: 'fa-temperature-low',
         feature: '신생아의 체온이 36.5℃ 미만(특히 36.0℃ 이하)으로 떨어지는 위험한 상태입니다.',
         steps: ['아기의 몸을 엄마의 맨살에 밀착시키는 캥거루 케어를 하고 따뜻한 담요로 감싸줍니다.', '젖은 기저귀나 옷이 있다면 즉시 마른 옷으로 갈아입힙니다.', '실내 온도를 24~26℃로 따뜻하게 올리고 15~30분 후 체온을 다시 측정합니다.'],
         redFlag: '보온 후에도 체온이 36.0℃ 이하로 유지되거나, 아기가 축 처지고 수유를 거부하면 감염 신호일 수 있어 즉시 응급실로 가세요.' }
@@ -832,7 +831,7 @@
     let markersLayer;
     let userMarker = null;
     let currentHospitalFilter = 'all';
-    let currentSymptomFilter = '전체';
+    let currentSymptomFilter = '응급'; // 전체 버튼 제거: 기본 선택 카테고리 = 응급
     let markerMap = {};
 
     // =========================================================================
@@ -871,7 +870,7 @@
     // 공유하기: 모바일은 기본 공유 시트, PC 등 미지원 기기는 링크 복사
     const SHARE_URL = 'https://dasami12-code.github.io/our-baby-care/';
     const SHARE_TITLE = '우리아이 케어 - 신생아 통합 돌봄 가이드';
-    const SHARE_TEXT = '주변 병의원 지도·신생아 30대 증상 대처법·예방접종 D-Day를 한곳에서 확인하세요.';
+    const SHARE_TEXT = '주변 병의원 지도·신생아 30가지 증상 대처법·예방접종 D-Day를 한곳에서 확인하세요.';
 
     function copyShareLink() {
       const done = () => showToast('링크가 복사되었어요! 카카오톡에 붙여 넣어 공유해 주세요.');
@@ -1080,16 +1079,37 @@
     }
 
     // =========================================================================
-    // 6. 신생아 30대 이상증상 렌더링 및 모달
+    // 6. 신생아 30가지 이상증상 렌더링 및 모달
     // =========================================================================
+    const SYMPTOM_CATEGORIES = ['응급', '호흡', '발열', '소화', '피부', '외형', '기타'];
+
+    function symptomFilterBtnClass(active) {
+      return active
+        ? 'px-4 py-2 rounded-xl text-sm font-bold bg-teal-600 text-white whitespace-nowrap shadow-sm transition'
+        : 'px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 whitespace-nowrap transition';
+    }
+
+    function renderSymptomFilterButtons() {
+      const bar = document.getElementById('symptom-filter-bar');
+      if (!bar) return;
+      bar.innerHTML = '';
+      SYMPTOM_CATEGORIES.forEach(cat => {
+        const count = symptomsData.filter(s => s.category === cat).length;
+        const btn = document.createElement('button');
+        btn.id = `sfilter-${cat}`;
+        btn.type = 'button';
+        btn.textContent = `${cat} (${count})`;
+        btn.className = symptomFilterBtnClass(cat === currentSymptomFilter);
+        btn.onclick = () => filterSymptoms(cat);
+        bar.appendChild(btn);
+      });
+    }
+
     function filterSymptoms(category) {
       currentSymptomFilter = category;
-      const cats = ['전체', '응급/호흡', '발열/소화', '피부/외형', '기타'];
-      cats.forEach(c => {
+      SYMPTOM_CATEGORIES.forEach(c => {
         const el = document.getElementById(`sfilter-${c}`);
-        el.className = c === category
-          ? 'px-4 py-2 rounded-xl text-sm font-bold bg-teal-600 text-white whitespace-nowrap shadow-sm'
-          : 'px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 whitespace-nowrap';
+        if (el) el.className = symptomFilterBtnClass(c === category);
       });
       renderSymptoms();
     }
@@ -1107,13 +1127,21 @@
     function renderSymptoms() {
       const keyword = document.getElementById('symptom-search').value.trim().toLowerCase();
       const listEl = document.getElementById('symptom-list');
+      const infoEl = document.getElementById('symptom-result-info');
       listEl.innerHTML = '';
 
+      // 검색어가 있으면 7개 카테고리 전체에서 찾고, 없으면 선택한 카테고리의 증상만 보여줍니다.
       const filtered = symptomsData.filter(s => {
-        const matchCat = currentSymptomFilter === '전체' || s.category === currentSymptomFilter;
+        const matchCat = keyword ? true : s.category === currentSymptomFilter;
         const matchKey = !keyword || s.name.toLowerCase().includes(keyword) || s.feature.toLowerCase().includes(keyword);
         return matchCat && matchKey;
       });
+
+      if (infoEl) {
+        infoEl.textContent = keyword
+          ? `'${keyword}' 검색 결과 ${filtered.length}가지 (전체 카테고리)`
+          : `${currentSymptomFilter} 카테고리 · ${filtered.length}가지 증상`;
+      }
 
       if (filtered.length === 0) {
         listEl.innerHTML = '<div class="col-span-full text-center py-12 text-gray-500 text-sm font-medium bg-white rounded-3xl border border-gray-100">검색 조건에 맞는 증상이 없습니다.</div>';
@@ -1572,6 +1600,7 @@
         localStorage.setItem(STORAGE_BIRTH, todayStr);
       }
       initMap();
+      renderSymptomFilterButtons();
       renderSymptoms();
       renderSchedules();
       renderCareDashboard();
