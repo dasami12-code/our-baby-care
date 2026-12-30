@@ -595,6 +595,67 @@
 
     <!-- ==================== 탭 5: 출산 후 행정·복지 체크리스트 (신규) ==================== -->
     <section id="tab-admin" class="hidden fade-in space-y-4">
+      <!-- ===== (신규) 위치 기반 지자체 출산 지원 안내 ===== -->
+      <div id="region-support" class="space-y-4">
+        <!-- ① 우리 지역 출산 지원 찾기 -->
+        <div class="bg-white rounded-3xl p-5 shadow-sm border border-blue-100 space-y-4">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-location-dot text-blue-600"></i>
+              📍 우리 지역 출산 지원 찾기
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">내 위치 또는 거주하는 시·도를 선택하면 전국 공통 지원과 우리 지역 맞춤 출산·산후 지원을 한눈에 보여 드려요.</p>
+          </div>
+
+          <button type="button" id="geo-btn" onclick="detectMyRegion()" class="w-full py-3.5 px-4 rounded-2xl bg-gradient-to-r from-blue-600 to-sky-500 hover:from-blue-700 hover:to-sky-600 active:scale-[0.99] text-white font-extrabold text-[15px] shadow-sm transition flex items-center justify-center gap-2">
+            <i class="fa-solid fa-location-crosshairs text-lg"></i>
+            <span id="geo-btn-text">📍 내 위치로 지역 자동 찾기</span>
+          </button>
+          <p id="geo-status" class="hidden text-xs font-bold rounded-2xl px-3.5 py-2.5 leading-relaxed border"></p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <label class="block min-w-0">
+              <span class="text-xs font-extrabold text-slate-700 mb-1 block">시·도 선택</span>
+              <select id="region-sido" onchange="onRegionSidoChange()" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-400"></select>
+            </label>
+            <label class="block min-w-0">
+              <span class="text-xs font-extrabold text-slate-700 mb-1 block">시·군·구 선택</span>
+              <select id="region-sigungu" onchange="onRegionSigunguChange()" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-bold text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-400 disabled:text-slate-400"></select>
+            </label>
+          </div>
+
+          <div id="region-etc-wrap" class="hidden">
+            <label class="block min-w-0">
+              <span class="text-xs font-extrabold text-slate-700 mb-1 block">우리 시·군·구 이름 (선택 입력)</span>
+              <input type="text" id="region-etc-input" oninput="onRegionEtcInput()" maxlength="20" placeholder="예: 천안시" class="w-full rounded-2xl border border-slate-200 bg-slate-50 px-3.5 py-3 text-sm font-bold text-slate-800 placeholder:text-slate-400 placeholder:font-medium focus:outline-none focus:ring-2 focus:ring-blue-400" />
+            </label>
+          </div>
+
+          <div id="region-selected-note" class="rounded-2xl bg-slate-50 border border-slate-200 px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-600 leading-relaxed">
+            아직 선택한 지역이 없어요. 📍 버튼을 누르거나 위에서 시·도를 골라 주세요.
+          </div>
+        </div>
+
+        <!-- ② 전국 공통 지원 -->
+        <div id="national-support-card" class="bg-white rounded-3xl p-5 shadow-sm border border-blue-100 space-y-3">
+          <div>
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-landmark-dome text-blue-600"></i>
+              전국 공통 출산 · 신생아 지원
+            </h3>
+            <p class="text-xs sm:text-sm text-slate-600 mt-1">어느 지역에 살아도 받을 수 있는 국가 지원이에요. (2025~2026년 기준)</p>
+          </div>
+          <div id="national-support-list" class="space-y-2.5"></div>
+          <p class="text-[11px] text-slate-500 font-medium leading-relaxed">
+            <i class="fa-solid fa-circle-info mr-1"></i>지원 기준·금액은 정부 정책·지자체 조례에 따라 바뀔 수 있으니 신청 전 공식 사이트에서 확인해 주세요.<br>
+            출처: 보건복지부 · 한국전력공사 · 정부24 보조금24 (2025~2026년 공식 안내)
+          </p>
+        </div>
+
+        <!-- ③ 선택 지역 맞춤 지원 + 공식 조회 바로가기 (JS 렌더링) -->
+        <div id="region-local-area" class="space-y-4"></div>
+      </div>
+
       <div class="bg-white rounded-3xl p-5 shadow-sm border border-blue-100 space-y-4">
         <div>
           <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
@@ -2459,6 +2520,617 @@
       document.getElementById('admin-progress-bar').style.width = `${pct}%`;
     }
 
+    // =========================================================================
+    // 8-b. (신규) 위치 기반 지자체 출산 지원 안내
+    // =========================================================================
+    const REGION_STORAGE_KEY = 'our_baby_region_v1';
+    const REGION_ETC = '__ETC__';
+
+    const SIDO_LIST = [
+      '서울특별시', '부산광역시', '대구광역시', '인천광역시', '광주광역시', '대전광역시', '울산광역시', '세종특별자치시',
+      '경기도', '강원특별자치도', '충청북도', '충청남도', '전북특별자치도', '전라남도', '경상북도', '경상남도', '제주특별자치도'
+    ];
+
+    // 시·도별 시·군·구 목록 (상세 내장 지역 + '기타 시·군·구')
+    const SIDO_SIGUNGU = {
+      '서울특별시': [{ value: '전체', label: '전체 (서울특별시 지원)' }],
+      '부산광역시': [{ value: '전체', label: '전체 (부산광역시 지원)' }],
+      '인천광역시': [{ value: '전체', label: '전체 (인천광역시 지원)' }],
+      '경기도': [
+        { value: '수원시', label: '수원시' },
+        { value: '용인시', label: '용인시' },
+        { value: '화성시', label: '화성시' },
+        { value: '성남시', label: '성남시' },
+        { value: '안양시', label: '안양시' },
+        { value: '안산시', label: '안산시' },
+        { value: REGION_ETC, label: '기타 시·군·구' }
+      ],
+      '전북특별자치도': [
+        { value: '김제시', label: '김제시' },
+        { value: REGION_ETC, label: '기타 시·군·구' }
+      ]
+    };
+
+    function getSigunguOptions(sido) {
+      return SIDO_SIGUNGU[sido] || [{ value: REGION_ETC, label: '기타 시·군·구' }];
+    }
+
+    const REGION_BADGE_CLASS = {
+      '현금': 'bg-emerald-100 text-emerald-800',
+      '이용권': 'bg-blue-100 text-blue-800',
+      '바우처': 'bg-sky-100 text-sky-800',
+      '포인트': 'bg-violet-100 text-violet-800',
+      '지역화폐': 'bg-teal-100 text-teal-800',
+      '감면': 'bg-amber-100 text-amber-900'
+    };
+
+    // ---- ② 전국 공통 지원 (2025~2026년 공식 자료 확인분만 수록) ----
+    const NATIONAL_SUPPORTS = [
+      {
+        icon: 'fa-hand-holding-heart', badge: '이용권', title: '첫만남이용권',
+        amount: '첫째 200만원 · 둘째 이상 300만원',
+        target: '2024.1.1. 이후 출생아 (출생신고 후 주민등록번호 부여)',
+        apply: '국민행복카드 포인트로 지급 · 주민센터(출생신고 시)·복지로·정부24 · 아동 생년월일로부터 2년 내 사용',
+        note: '2024년 이후 출생아는 주민등록상 생년월일로부터 2년 내 신청·사용. 기한이 지나면 남은 금액은 소멸해요.',
+        source: '보건복지부·정부24 (2025.11)'
+      },
+      {
+        icon: 'fa-sack-dollar', badge: '현금', title: '부모급여',
+        amount: '0세 월 100만원 · 1세 월 50만원',
+        target: '2세 미만(0~23개월) 모든 아동',
+        apply: '매월 25일 지급 · 행정복지센터·복지로·정부24 · 출생일 포함 60일 내 신청 시 출생월부터 소급',
+        note: '어린이집·종일제 아이돌봄을 이용하면 보육료 등을 뺀 차액을 지급해요.',
+        source: '보건복지부 (2025.4)'
+      },
+      {
+        icon: 'fa-children', badge: '현금', title: '아동수당',
+        amount: '월 10만원 (지역별 최대 월 12만원)',
+        target: '2026년 기준 만 9세 미만 아동 (2030년까지 만 13세 미만으로 매년 1세씩 확대)',
+        apply: '매월 25일 지급 · 행정복지센터·복지로·정부24',
+        note: '2026년 3월 개정: 수도권 월 10만원, 비수도권 월 10만 5천원, 인구감소지역 월 11만~12만원 (1월분부터 소급 지급).',
+        source: '보건복지부 (2026.3)'
+      },
+      {
+        icon: 'fa-bolt', badge: '감면', title: '출산가구 전기료 감면',
+        amount: '주택용 전기요금 30% 감면 (월 최대 16,000원)',
+        target: '출생일로부터 3년 미만 영아가 있는 가구 (출생일로부터 3년간)',
+        apply: '한전ON·한전 고객센터 123·행정복지센터(행복출산 원스톱) · 신청한 달부터 적용',
+        note: '다자녀(3자녀 이상)·대가족 할인과는 중복 적용되지 않아요. 쌍둥이도 1명 기준.',
+        source: '한국전력공사·정부24 (2026.8)'
+      },
+      {
+        icon: 'fa-person-breastfeeding', badge: '바우처', title: '산모·신생아 건강관리 지원',
+        amount: '단태아 첫째 표준형(10일) 정부지원 100만 2천원',
+        target: '기준중위소득 150% 이하 등 출산가정 (소득·태아유형·출산순위별 차등, 5~40일)',
+        apply: '출산 예정일 40일 전 ~ 출산 후 30일 내 보건소·복지로·정부24 · 건강관리사가 가정 방문',
+        note: '소득 기준을 넘어도 지자체 예외지원(둘째 이상, 쌍태아, 미혼모 등)이 있을 수 있어요.',
+        source: '보건복지부 (2026.1)'
+      }
+    ];
+
+    // ---- 광역(시·도) 지원: 경기도는 모든 경기도 시·군 선택 시 함께 표시 ----
+    const SIDO_SUPPORTS = {
+      '경기도': [
+        {
+          icon: 'fa-baby-carriage', badge: '지역화폐', title: '경기도 산후조리비 지원',
+          amount: '출생아 1인당 50만원 (지역화폐)',
+          target: '출생일·신청일 현재 경기도에 주민등록·실거주, 출생아가 경기도에 출생등록 (생후 12개월 이내)',
+          apply: '출생일부터 12개월 내 주소지 행정복지센터 또는 경기민원24 · 신청 후 14일 내 지급',
+          note: '2026년 출생아까지 지원 — 2027년 출생아 지원 여부는 아직 미확정이에요. 다태아는 출생아 수만큼 지급(쌍둥이 100만원).',
+          source: '경기도·경기민원24 (2026.12)'
+        }
+      ]
+    };
+
+    // ---- 상세 내장 지역(시·군·구 / 광역시) 맞춤 지원 ----
+    const REGION_SUPPORTS = {
+      '서울특별시|전체': {
+        label: '서울특별시',
+        sourceLabel: '서울특별시 보도자료(2026.3)·서울시 임신·출산 정보센터',
+        items: [
+          {
+            icon: 'fa-bus', badge: '포인트', title: '임산부 교통비 지원',
+            amount: '첫째 70만원 · 둘째 80만원 · 셋째 이상 100만원',
+            target: '신청일 기준 서울시 3개월 이상 계속 거주 임산부 (2026.7.1.부터 적용)',
+            apply: '임신 확인 후 ~ 출산 후 6개월 내 탄생육아 몽땅정보통(umppa.seoul.go.kr) · 본인 명의 카드에 교통 포인트 지급',
+            note: '버스·지하철·택시·철도에 사용(유류비는 서울에서만). 2026.1.1. 이후 신청분부터 자녀 수별 차등.',
+            source: '서울특별시 (2026.3)'
+          },
+          {
+            icon: 'fa-spa', badge: '바우처', title: '서울형 산후조리경비',
+            amount: '첫째 100만원 · 둘째 120만원 · 셋째 이상 150만원',
+            target: '산모·출생자녀가 서울 거주, 서울시에 출생신고 (2026.1.1. 이후 출생아)',
+            apply: '출산 후 180일 내 탄생육아 몽땅정보통 · 출생일부터 1년 되는 달 말일까지 사용',
+            note: '산모·신생아 건강관리, 의약품·건강식품, 한약 조제, 산후운동, 심리상담에 사용(서울 내에서만).',
+            source: '서울특별시 (2026.3)'
+          }
+        ]
+      },
+      '인천광역시|전체': {
+        label: '인천광역시',
+        sourceLabel: '인천광역시 누리집·보조금24 (2026)',
+        items: [
+          {
+            icon: 'fa-baby', badge: '포인트', title: '천사(1040) 지원금',
+            amount: '1~7세 매년 120만원 · 7년간 총 840만원 (인천e음 포인트)',
+            target: '2023.1.1. 이후 출생아 · 생일 기준 부 또는 모와 함께 인천시 1년 이상 계속 거주',
+            apply: '생일 포함 120일 내 정부24(보조금24)에서 최초 1회 신청 · 이후 매년 자동 지급',
+            note: '아이플러스(i+) 1억드림 사업의 하나. 지급 포인트는 1년 내 사용(미사용분 소멸).',
+            source: '인천광역시 (2026)'
+          },
+          {
+            icon: 'fa-bus', badge: '포인트', title: '임산부 교통비 지원',
+            amount: '임산부 1인당 50만원',
+            target: '신청일 기준 인천시 6개월 이상 주민등록·실거주 임산부',
+            apply: '임신 12주 ~ 출산 후 90일 내 정부24 · 인천e음 포인트(전기차 사용자는 현금)',
+            note: '인천e음 택시·대중교통·자가용 유류비에 사용, 지급일부터 1년 내.',
+            source: '인천광역시 (2026)'
+          }
+        ]
+      },
+      '부산광역시|전체': {
+        label: '부산광역시',
+        sourceLabel: '부산광역시 2026년 출산지원금 지침·부산형 산후조리경비 안내(2026.12)',
+        items: [
+          {
+            icon: 'fa-gift', badge: '현금', title: '부산시 출산지원금',
+            amount: '둘째 이후 출생아 100만원 (일시금)',
+            target: '2026년 부산시에 출생신고한 둘째 이후 자녀 · 부 또는 모와 두 자녀 이상이 같은 주민등록지에 거주',
+            apply: '출생일부터 3개월 내 주민센터·정부24(행복출산) · 신청 다음 달 10일 이내 지급',
+            note: '첫째는 대상이 아니에요. 신청 후 지급 전 타 시도로 이사하면 제외.',
+            source: '부산광역시 (2026)'
+          },
+          {
+            icon: 'fa-spa', badge: '현금', title: '부산형 산후조리경비',
+            amount: '출생아 1인당 최대 100만원 (쌍둥이 200만원)',
+            target: '2025.1.1. 이후 부산시 출생신고아 · 신생아와 부 또는 모가 부산시 주민등록',
+            apply: '출생 후 6개월 내 사용, 1년 내 정부24·출생등록지 보건소에 영수증 제출',
+            note: '쓴 만큼 영수증으로 돌려받는 방식. 산후조리원 최대 50만원, 건강관리 서비스·병의원 진료비(한약 포함) 최대 100만원.',
+            source: '부산광역시 (2026.12)'
+          }
+        ]
+      },
+      '경기도|수원시': {
+        label: '경기도 수원시',
+        sourceLabel: '수원시 (2026.1)·수원시 자녀 출산·입양 지원금 지급 조례(2026.1.1. 시행)',
+        items: [
+          {
+            icon: 'fa-gift', badge: '현금', title: '수원시 출산지원금',
+            amount: '첫째 50만 · 둘째 100만 · 셋째 200만 · 넷째 500만 · 다섯째 이상 1,000만원',
+            target: '수원시에 180일 이상 거주한 출산 가정 (2026.1.1. 출산 자녀부터)',
+            apply: '출생일부터 1년 내 행정복지센터·정부24(행복출산) · 신청일이 속한 다음 달 10일 지급',
+            note: '다섯째 이상은 신청 시 600만원 + 1년 후부터 분기별 100만원씩 지급. 세쌍둥이 이상은 500만원 추가.',
+            source: '수원시 (2026.1)'
+          }
+        ]
+      },
+      '경기도|용인시': {
+        label: '경기도 용인시',
+        sourceLabel: '용인시·정부24 보조금24 (2026.10)',
+        items: [
+          {
+            icon: 'fa-gift', badge: '현금', title: '용인시 출산지원금',
+            amount: '첫째 30만 · 둘째 50만 · 셋째 100만 · 넷째 200만 · 다섯째 이상 300만원',
+            target: '출생일 기준 180일 이상 용인시에 주민등록을 두고 거주, 출생아와 같은 세대인 부 또는 모',
+            apply: '출생일부터 1년 내 주소지 행정복지센터·정부24 · 신청일의 다음 달 25일 지급',
+            note: null,
+            source: '용인시·정부24 (2026.10)'
+          }
+        ]
+      },
+      '경기도|화성시': {
+        label: '경기도 화성시',
+        sourceLabel: '화성특례시 출산지원 안내 (2026)',
+        items: [
+          {
+            icon: 'fa-gift', badge: '현금', title: '화성시 출산지원금',
+            amount: '첫째 100만 · 둘째·셋째 200만 · 넷째 이상 300만원',
+            target: '화성시 출생아 · 출생일 기준 부 또는 모가 180일 전부터 화성시에 주민등록·거주',
+            apply: '출생일부터 1년 내 행정복지센터·정부24 · 신청한 달의 다음 달 말일 지급',
+            note: '넷째 이상은 2회 분할 지급(다음 해 생일까지 계속 거주해야 해요).',
+            source: '화성특례시 (2026)'
+          }
+        ]
+      },
+      '경기도|성남시': {
+        label: '경기도 성남시',
+        sourceLabel: '성남시·정부24 보조금24 (2026.11)',
+        items: [
+          {
+            icon: 'fa-gift', badge: '현금', title: '성남시 출산장려금',
+            amount: '첫째 30만 · 둘째 50만 · 셋째 100만 · 넷째 200만 · 다섯째 이상 300만원',
+            target: '출산일 기준 180일 전부터 부 또는 모가 성남시에 주민등록·실거주 (미달 시 출생신고 후 180일 경과 시 신청)',
+            apply: '출생신고일부터 3년 내 거주지 동 행정복지센터 · 매월 20일 지급',
+            note: null,
+            source: '성남시·정부24 (2026.11)'
+          },
+          {
+            icon: 'fa-children', badge: '현금', title: '다자녀아동양육수당',
+            amount: '셋째 이상 자녀 월 10만원 (취학 전까지)',
+            target: '부 또는 모와 셋째 이상 자녀를 포함한 세 자녀 모두 성남시에 주민등록·실거주',
+            apply: '거주지 동 행정복지센터 · 매월 말일 지급',
+            note: null,
+            source: '성남시·정부24 (2026.11)'
+          }
+        ]
+      },
+      '경기도|안양시': {
+        label: '경기도 안양시',
+        sourceLabel: '안양시·정부24 보조금24 (2026.11)·안양시 출산 지원 조례',
+        items: [
+          {
+            icon: 'fa-gift', badge: '현금', title: '안양시 출산지원금',
+            amount: '첫째 200만 · 둘째 400만 · 셋째 이상 1,000만원',
+            target: '출산일 기준 12개월 전부터 신청일까지 안양시 거주, 안양시 출생신고, 출생아와 같은 세대인 부 또는 모',
+            apply: '출생신고일부터 12개월 내 행정복지센터·정부24 · 신청 다음 달 20일 첫 지급',
+            note: '분할 지급: 첫째 매년 100만원×2회, 둘째 매년 200만원×2회, 셋째 이상 매년 250만원×4회 (전출 시 중단).',
+            source: '안양시·정부24 (2026.11)'
+          }
+        ]
+      },
+      '경기도|안산시': {
+        label: '경기도 안산시',
+        sourceLabel: '안산시 (2026.8)·안산시 출산장려 지원 조례',
+        items: [
+          {
+            icon: 'fa-gift', badge: '현금', title: '안산시 출생축하금',
+            amount: '2026년: 첫째 100만 · 둘째 300만 · 셋째 이상 500만원',
+            target: '출생일 현재 부 또는 모가 12개월 이상 안산시 거주, 안산시 출생신고',
+            apply: '출생일부터 1년 6개월 내 동 행정복지센터 · 신청 다음 달 20일까지 현금 지급',
+            note: '2027.1.1. 이후 출생아부터 첫째 200만원으로 확대, 둘째·셋째 이상은 1차·2차(1년 후) 분할 지급으로 바뀌어요.',
+            source: '안산시 (2026.8)'
+          }
+        ]
+      },
+      '전북특별자치도|김제시': {
+        label: '전북특별자치도 김제시',
+        sourceLabel: '김제시 출산장려 등 모자보건 조례(2025.11.17. 개정)·아이사랑(2026.3)',
+        items: [
+          {
+            icon: 'fa-gift', badge: '현금', title: '김제시 출산장려금',
+            amount: '첫째 800만 · 둘째 1,300만 · 셋째 1,500만 · 넷째 1,700만 · 다섯째 이상 1,800만원',
+            target: '출생일 기준 부 또는 모가 신청일까지 1년 이상 김제시에 주민등록·실거주, 자녀와 같은 세대',
+            apply: '출생일부터 1년 내 읍·면·동 행정복지센터 · 최초 신청 후 매년 생일 월에 3회 분할 지급',
+            note: '4회 분할(첫째 기준 최초 200만원 + 매년 생일 월 200만원×3회). 3년 안에 전출하면 남은 회차는 지급되지 않아요.',
+            source: '김제시 (2025.11 조례 / 2026.3)'
+          }
+        ]
+      }
+    };
+
+    function escHtml(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function supportCardHtml(item) {
+      const badgeCls = REGION_BADGE_CLASS[item.badge] || 'bg-slate-100 text-slate-700';
+      return `
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-2 shadow-sm">
+          <div class="flex items-start justify-between gap-2 flex-wrap">
+            <h4 class="text-[15px] font-extrabold text-slate-900 flex items-center gap-1.5">
+              <i class="fa-solid ${item.icon || 'fa-circle-check'} text-blue-600"></i>${item.title}
+            </h4>
+            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${badgeCls} flex-shrink-0">${item.badge}</span>
+          </div>
+          <p class="text-[17px] sm:text-lg font-extrabold text-blue-700 leading-snug" style="word-break: keep-all;">${item.amount}</p>
+          <div class="space-y-1 text-[13px] text-slate-700 leading-relaxed">
+            <p>${'<span class="font-extrabold text-slate-900">대상</span> · ' + item.target}</p>
+            <p>${'<span class="font-extrabold text-slate-900">신청</span> · ' + item.apply}</p>
+            ${item.note ? `<p class="text-xs text-amber-900 bg-amber-50 border border-amber-100 rounded-xl px-2.5 py-1.5 font-medium leading-relaxed"><i class="fa-solid fa-lightbulb mr-1 text-amber-500"></i>${item.note}</p>` : ''}
+          </div>
+          <p class="text-[11px] text-slate-500 font-medium"><i class="fa-solid fa-bookmark mr-1"></i>출처: ${item.source}</p>
+        </div>`;
+    }
+
+    function portalButtonsHtml(keyword) {
+      const q = encodeURIComponent(`${keyword} 출산지원금`);
+      return `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <a href="https://www.gov.kr/portal/rcvfvrSvc/main" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 rounded-2xl border border-blue-200 bg-blue-50 hover:bg-blue-100 active:scale-[0.99] px-3.5 py-3 text-sm font-extrabold text-blue-800 transition">
+            <span class="w-8 h-8 rounded-xl bg-blue-600 text-white flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-building-columns text-sm"></i></span>
+            <span class="flex-1 leading-snug">정부24 보조금24<span class="block text-[11px] font-bold text-blue-700/70">맞춤 혜택 조회</span></span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-blue-500"></i>
+          </a>
+          <a href="https://www.bokjiro.go.kr/ssis-tbu/twataa/wlfareInfo/moveTWAT52005M.do" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 active:scale-[0.99] px-3.5 py-3 text-sm font-extrabold text-emerald-800 transition">
+            <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-hand-holding-heart text-sm"></i></span>
+            <span class="flex-1 leading-snug">복지로 출산지원<span class="block text-[11px] font-bold text-emerald-700/70">지자체 복지서비스</span></span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-emerald-500"></i>
+          </a>
+          <a href="https://www.childcare.go.kr/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 rounded-2xl border border-pink-200 bg-pink-50 hover:bg-pink-100 active:scale-[0.99] px-3.5 py-3 text-sm font-extrabold text-pink-800 transition">
+            <span class="w-8 h-8 rounded-xl bg-pink-500 text-white flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-baby text-sm"></i></span>
+            <span class="flex-1 leading-snug">아이사랑 포털<span class="block text-[11px] font-bold text-pink-700/70">임신·육아 종합정보</span></span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-pink-500"></i>
+          </a>
+          <a href="https://www.google.com/search?q=${q}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 rounded-2xl border border-slate-300 bg-slate-100 hover:bg-slate-200 active:scale-[0.99] px-3.5 py-3 text-sm font-extrabold text-slate-800 transition sm:col-span-2">
+            <span class="w-8 h-8 rounded-xl bg-slate-700 text-white flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-magnifying-glass text-sm"></i></span>
+            <span class="flex-1 leading-snug">"${escHtml(keyword)} 출산지원금" 검색<span class="block text-[11px] font-bold text-slate-500">검색어가 자동으로 입력돼요</span></span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-slate-500"></i>
+          </a>
+        </div>`;
+    }
+
+    function getRegionState() {
+      try {
+        const s = JSON.parse(localStorage.getItem(REGION_STORAGE_KEY) || 'null');
+        if (s && typeof s === 'object') return { sido: s.sido || '', sigungu: s.sigungu || '', etc: s.etc || '' };
+      } catch (e) {}
+      return { sido: '', sigungu: '', etc: '' };
+    }
+
+    function saveRegionState(st) {
+      try { localStorage.setItem(REGION_STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
+    }
+
+    function fillSidoSelect(selected) {
+      const el = document.getElementById('region-sido');
+      let html = '<option value="">시·도 선택</option>';
+      SIDO_LIST.forEach(s => { html += `<option value="${s}">${s}</option>`; });
+      el.innerHTML = html;
+      el.value = SIDO_LIST.includes(selected) ? selected : '';
+    }
+
+    function fillSigunguSelect(sido, selected) {
+      const el = document.getElementById('region-sigungu');
+      if (!sido) {
+        el.innerHTML = '<option value="">시·도 먼저 선택</option>';
+        el.value = '';
+        el.disabled = true;
+        return;
+      }
+      el.disabled = false;
+      const opts = getSigunguOptions(sido);
+      let html = opts.length > 1 ? '<option value="">시·군·구 선택</option>' : '';
+      opts.forEach(o => { html += `<option value="${o.value === REGION_ETC ? REGION_ETC : o.value}">${o.label}</option>`; });
+      el.innerHTML = html;
+      el.value = opts.some(o => o.value === selected) ? selected : '';
+      if (!el.value && opts.length === 1) el.value = opts[0].value;
+    }
+
+    function readRegionFromUI() {
+      const sido = document.getElementById('region-sido').value;
+      const sigungu = sido ? document.getElementById('region-sigungu').value : '';
+      const etc = sigungu === REGION_ETC ? (document.getElementById('region-etc-input').value || '').trim() : '';
+      return { sido, sigungu, etc };
+    }
+
+    function onRegionSidoChange() {
+      const sido = document.getElementById('region-sido').value;
+      document.getElementById('region-etc-input').value = '';
+      fillSigunguSelect(sido, '');
+      const st = readRegionFromUI();
+      document.getElementById('region-etc-wrap').classList.toggle('hidden', st.sigungu !== REGION_ETC);
+      saveRegionState(st);
+      renderRegionSupport(st);
+    }
+
+    function onRegionSigunguChange() {
+      const st = readRegionFromUI();
+      document.getElementById('region-etc-wrap').classList.toggle('hidden', st.sigungu !== REGION_ETC);
+      if (st.sigungu !== REGION_ETC) document.getElementById('region-etc-input').value = '';
+      saveRegionState(st);
+      renderRegionSupport(st);
+    }
+
+    function onRegionEtcInput() {
+      const st = readRegionFromUI();
+      saveRegionState(st);
+      renderRegionSupport(st);
+    }
+
+    function renderRegionSupport(st) {
+      const noteEl = document.getElementById('region-selected-note');
+      const area = document.getElementById('region-local-area');
+      if (!noteEl || !area) return;
+      const sido = st.sido || '';
+      const sigungu = st.sigungu || '';
+      const etc = (st.etc || '').trim();
+
+      if (!sido || !sigungu) {
+        noteEl.innerHTML = sido
+          ? `<span class="text-blue-700">${escHtml(sido)}</span> — 시·군·구를 선택해 주세요.`
+          : '아직 선택한 지역이 없어요. 📍 버튼을 누르거나 위에서 시·도를 골라 주세요.';
+        area.innerHTML = `
+          <div class="bg-blue-50/70 border border-blue-100 rounded-3xl p-5 text-center space-y-1.5">
+            <p class="text-2xl">📍</p>
+            <p class="text-sm font-extrabold text-blue-900">지역을 선택하면 맞춤 출산 지원이 나타나요</p>
+            <p class="text-xs text-blue-800/80 leading-relaxed">위의 <b>내 위치로 지역 자동 찾기</b> 버튼을 누르거나, 시·도와 시·군·구를 직접 선택해 주세요.</p>
+          </div>`;
+        return;
+      }
+
+      const isEtc = sigungu === REGION_ETC;
+      const isMetroAll = sigungu === '전체';
+      const regionLabel = isMetroAll ? sido : `${sido} ${isEtc ? (etc || '기타 시·군·구') : sigungu}`;
+      const keyword = isMetroAll ? sido : (isEtc ? (etc || sido) : sigungu);
+
+      noteEl.innerHTML = `<i class="fa-solid fa-location-dot text-blue-600 mr-1"></i>지금 보고 있는 지역: <span class="text-blue-700">${escHtml(regionLabel)}</span>`;
+
+      const sidoItems = SIDO_SUPPORTS[sido] || [];
+      const local = REGION_SUPPORTS[`${sido}|${sigungu}`] || null;
+      let html = '';
+
+      if (local) {
+        html += `
+          <div id="region-local-card" class="bg-white rounded-3xl p-5 shadow-sm border border-blue-100 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-map-pin text-blue-600"></i>${escHtml(local.label)} 맞춤 출산·산후 지원
+              </h3>
+              <span class="px-2.5 py-1 rounded-full bg-blue-50 text-blue-700 text-[11px] font-extrabold border border-blue-100">지자체 지원</span>
+            </div>
+            ${sidoItems.map(supportCardHtml).join('')}
+            ${local.items.map(supportCardHtml).join('')}
+            <p class="text-[11px] text-slate-500 font-medium leading-relaxed pt-1">
+              <i class="fa-solid fa-circle-info mr-1"></i>지원 기준·금액은 지자체 조례에 따라 바뀔 수 있으니 신청 전 공식 사이트에서 확인해 주세요.<br>
+              출처: ${local.sourceLabel}
+            </p>
+          </div>`;
+      } else if (isEtc) {
+        html += `
+          <div id="region-local-card" class="bg-white rounded-3xl p-5 shadow-sm border border-blue-100 space-y-3">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+                <i class="fa-solid fa-map-pin text-blue-600"></i>${escHtml(regionLabel)} 출산 지원 안내
+              </h3>
+              <span class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 text-[11px] font-extrabold border border-slate-200">광역 지원 · 공식 조회</span>
+            </div>
+            ${sidoItems.length ? sidoItems.map(supportCardHtml).join('') : ''}
+            <div class="rounded-2xl bg-amber-50 border border-amber-200 p-4 space-y-1.5">
+              <p class="text-sm font-extrabold text-amber-900 flex items-start gap-1.5 leading-snug">
+                <i class="fa-solid fa-circle-exclamation mt-0.5"></i>
+                <span>${escHtml(regionLabel)}의 시·군·구별 세부 출산장려금은 아래 공식 포털에서 확인해 주세요</span>
+              </p>
+              <p class="text-xs text-amber-900/80 leading-relaxed">이 앱에는 전국 공통 지원과 주요 지자체 지원을 담았어요. ${escHtml(sido)}의 세부 출산지원금·산후조리비는 정부24 보조금24, 복지로, 아이사랑 포털에서 <b>"${escHtml(keyword)} 출산지원금"</b>으로 검색해 확인할 수 있어요.</p>
+            </div>
+            <p class="text-[11px] text-slate-500 font-medium leading-relaxed pt-1">
+              <i class="fa-solid fa-circle-info mr-1"></i>지원 기준·금액은 지자체 조례에 따라 바뀔 수 있으니 신청 전 공식 사이트에서 확인해 주세요.
+            </p>
+          </div>`;
+      }
+
+      html += `
+        <div id="official-portal-card" class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
+          <div>
+            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-arrow-up-right-from-square text-slate-500"></i>공식 조회 바로가기
+            </h3>
+            <p class="text-xs text-slate-600 mt-1">검색어 <span class="font-extrabold text-blue-700">"${escHtml(keyword)} 출산지원금"</span>이 자동으로 연결돼요.</p>
+          </div>
+          ${portalButtonsHtml(keyword)}
+        </div>`;
+
+      area.innerHTML = html;
+    }
+
+    function setGeoStatus(msg, tone) {
+      const el = document.getElementById('geo-status');
+      if (!el) return;
+      el.classList.remove('hidden', 'bg-blue-50', 'text-blue-800', 'border-blue-100', 'bg-amber-50', 'text-amber-900', 'border-amber-200', 'bg-rose-50', 'text-rose-800', 'border-rose-200');
+      el.textContent = msg;
+      if (tone === 'ok') el.classList.add('bg-blue-50', 'text-blue-800', 'border-blue-100');
+      else if (tone === 'err') el.classList.add('bg-rose-50', 'text-rose-800', 'border-rose-200');
+      else el.classList.add('bg-amber-50', 'text-amber-900', 'border-amber-200');
+    }
+
+    function resetGeoButton() {
+      const btn = document.getElementById('geo-btn');
+      const btnText = document.getElementById('geo-btn-text');
+      if (btn) { btn.disabled = false; btn.classList.remove('opacity-70'); }
+      if (btnText) btnText.textContent = '📍 내 위치로 지역 자동 찾기';
+    }
+
+    function normalizeSido(raw) {
+      if (!raw) return '';
+      const s = String(raw).trim();
+      const table = {
+        '서울특별시': '서울특별시', '서울': '서울특별시',
+        '부산광역시': '부산광역시', '부산': '부산광역시',
+        '대구광역시': '대구광역시', '대구': '대구광역시',
+        '인천광역시': '인천광역시', '인천': '인천광역시',
+        '광주광역시': '광주광역시', '광주': '광주광역시',
+        '대전광역시': '대전광역시', '대전': '대전광역시',
+        '울산광역시': '울산광역시', '울산': '울산광역시',
+        '세종특별자치시': '세종특별자치시', '세종': '세종특별자치시',
+        '경기도': '경기도', '경기': '경기도',
+        '강원특별자치도': '강원특별자치도', '강원도': '강원특별자치도', '강원': '강원특별자치도',
+        '충청북도': '충청북도', '충북': '충청북도',
+        '충청남도': '충청남도', '충남': '충청남도',
+        '전북특별자치도': '전북특별자치도', '전라북도': '전북특별자치도', '전북': '전북특별자치도',
+        '전라남도': '전라남도', '전남': '전라남도',
+        '경상북도': '경상북도', '경북': '경상북도',
+        '경상남도': '경상남도', '경남': '경상남도',
+        '제주특별자치도': '제주특별자치도', '제주도': '제주특별자치도', '제주': '제주특별자치도'
+      };
+      if (table[s]) return table[s];
+      const keys = Object.keys(table).sort((a, b) => b.length - a.length);
+      for (const k of keys) { if (s.includes(k)) return table[k]; }
+      return '';
+    }
+
+    function applyDetectedRegion(address) {
+      const rawProvince = address.province || address.state || '';
+      let sido = normalizeSido(rawProvince);
+      if (!sido) sido = normalizeSido(address.city || address.county || address.municipality || '');
+      if (!sido) {
+        setGeoStatus('위치는 확인됐지만 시·도를 찾지 못했어요. 아래에서 시·도를 직접 선택해 주세요.', 'warn');
+        return;
+      }
+      const opts = getSigunguOptions(sido);
+      const cityRaw = String(address.city || address.county || address.district || address.municipality || address.town || '').trim();
+      let sigungu = '';
+      let etc = '';
+      if (opts.length === 1 && opts[0].value === '전체') {
+        sigungu = '전체';
+      } else {
+        const norm = v => String(v || '').replace(/\s+/g, '');
+        const match = opts.find(o => o.value !== REGION_ETC && (norm(o.value) === norm(cityRaw) || norm(o.label.replace(/시$|군$|구$/,'')) === norm(cityRaw.replace(/시$|군$|구$/,''))));
+        if (match) sigungu = match.value;
+        else { sigungu = REGION_ETC; etc = cityRaw; }
+      }
+      const sidoEl = document.getElementById('region-sido');
+      sidoEl.value = sido;
+      fillSigunguSelect(sido, sigungu);
+      const etcInput = document.getElementById('region-etc-input');
+      etcInput.value = (sigungu === REGION_ETC) ? etc : '';
+      document.getElementById('region-etc-wrap').classList.toggle('hidden', sigungu !== REGION_ETC);
+      const st = { sido, sigungu, etc: (sigungu === REGION_ETC) ? etc : '' };
+      saveRegionState(st);
+      renderRegionSupport(st);
+      const label = sigungu === '전체' ? sido : `${sido} ${sigungu === REGION_ETC ? (etc || '기타 시·군·구') : sigungu}`;
+      const hasLocal = sigungu !== REGION_ETC && (!!REGION_SUPPORTS[`${sido}|${sigungu}`] || (SIDO_SUPPORTS[sido] || []).length > 0);
+      setGeoStatus(`📍 현재 위치로 찾은 지역: ${label}${hasLocal ? ' — 아래에 맞춤 지원을 정리했어요.' : ' — 광역 지원과 공식 포털 안내를 보여 드려요.'}`, 'ok');
+    }
+
+    function detectMyRegion() {
+      const btn = document.getElementById('geo-btn');
+      const btnText = document.getElementById('geo-btn-text');
+      if (!navigator.geolocation) {
+        setGeoStatus('이 브라우저에서는 위치 기능을 사용할 수 없어요. 아래에서 시·도를 직접 선택해 주세요.', 'warn');
+        return;
+      }
+      if (btn) { btn.disabled = true; btn.classList.add('opacity-70'); }
+      if (btnText) btnText.textContent = '내 위치 확인 중…';
+      setGeoStatus('📍 현재 위치를 확인하고 있어요. 위치 권한을 허용해 주세요.', 'ok');
+
+      navigator.geolocation.getCurrentPosition(async (pos) => {
+        try {
+          const lat = pos.coords.latitude, lon = pos.coords.longitude;
+          setGeoStatus('📍 위치 확인 완료! 우리 지역 이름을 찾고 있어요…', 'ok');
+          const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&accept-language=ko`;
+          const resp = await fetch(url, { headers: { 'Accept': 'application/json' } });
+          if (!resp.ok) throw new Error('reverse geocode ' + resp.status);
+          const data = await resp.json();
+          applyDetectedRegion(data && data.address ? data.address : {});
+        } catch (err) {
+          setGeoStatus('위치는 확인됐지만 지역 이름을 불러오지 못했어요. 아래에서 시·도를 직접 선택해 주세요.', 'warn');
+        } finally {
+          resetGeoButton();
+        }
+      }, (err) => {
+        let msg = '위치를 확인할 수 없어요. 아래에서 시·도를 직접 선택해 주세요.';
+        if (err && err.code === 1) msg = '위치 권한이 거부됐어요. 아래에서 시·도를 직접 선택해 주세요.';
+        else if (err && err.code === 3) msg = '위치 확인 시간이 초과됐어요. 아래에서 시·도를 직접 선택해 주세요.';
+        setGeoStatus(msg, 'warn');
+        resetGeoButton();
+      }, { enableHighAccuracy: false, timeout: 10000, maximumAge: 300000 });
+    }
+
+    function initRegionSupport() {
+      document.getElementById('national-support-list').innerHTML = NATIONAL_SUPPORTS.map(supportCardHtml).join('');
+      const st = getRegionState();
+      fillSidoSelect(st.sido);
+      if (st.sido && SIDO_LIST.includes(st.sido)) {
+        fillSigunguSelect(st.sido, st.sigungu);
+        const etcInput = document.getElementById('region-etc-input');
+        const isEtc = document.getElementById('region-sigungu').value === REGION_ETC;
+        etcInput.value = isEtc ? (st.etc || '') : '';
+        document.getElementById('region-etc-wrap').classList.toggle('hidden', !isEtc);
+      } else {
+        fillSigunguSelect('', '');
+      }
+      renderRegionSupport(readRegionFromUI());
+    }
+
     // 초기화 실행
     window.addEventListener('DOMContentLoaded', () => {
       // 돌봄기록 탭의 아이 프로필 생년월일이 있으면 접종·검진 일정과 연동
@@ -2476,6 +3148,7 @@
       renderSchedules();
       renderCareDashboard();
       renderAdminChecklist();
+      initRegionSupport();
       initGrowthSection();
     });
   </script>
