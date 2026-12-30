@@ -86,6 +86,9 @@
       background-color: #B91C1C;
       box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.85), 0 4px 10px rgba(0,0,0,0.3);
     }
+    .pin-health {
+      background-color: #0D9488;
+    }
     /* 부드러운 페이드 애니메이션 */
     .fade-in {
       animation: fadeIn 0.25s ease-out;
@@ -194,6 +197,7 @@
             </h2>
             <p class="text-xs text-gray-500 mt-0.5">기본 위치: 수원시 권선구 인근 (내 위치 버튼으로 이동 가능)</p>
             <p class="text-xs text-amber-700 mt-0.5"><i class="fa-solid fa-circle-info mr-1"></i>표시된 병의원 목록은 예시 데이터이며, 실제 방문 전 전화로 진료 여부를 확인해 주세요.</p>
+            <p class="text-xs text-teal-700 mt-0.5"><i class="fa-solid fa-circle-info mr-1"></i>청록색 보건소 4곳(장안·권선·팔달·영통)은 수원시보건소 공식 홈페이지에서 확인한 정보입니다. (2026.12)</p>
           </div>
           <button onclick="moveToMyLocation()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 active:scale-95 text-white text-sm font-bold rounded-2xl shadow-sm transition">
             <i class="fa-solid fa-crosshairs"></i>
@@ -215,6 +219,10 @@
             <span class="w-4 h-4 rounded-full bg-red-700 ring-2 ring-amber-400 inline-block"></span>
             <span class="font-bold text-gray-800">노란 테두리: 🌙 야간·휴일 진료 / 24시간 응급</span>
           </div>
+          <div class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-full bg-teal-600 border-2 border-white shadow-sm inline-block"></span>
+            <span class="font-bold text-gray-800">청록색: 🏥 보건소 (예방접종·모자보건·일반진료)</span>
+          </div>
         </div>
 
         <!-- 필터 버튼 -->
@@ -230,6 +238,9 @@
           </button>
           <button onclick="filterHospitals('night')" id="hfilter-night" class="px-4 py-2 rounded-xl text-sm font-bold bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 whitespace-nowrap transition">
             🌙 야간·휴일 진료(달빛/응급) (<span id="count-night">0</span>)
+          </button>
+          <button onclick="filterHospitals('health')" id="hfilter-health" class="px-4 py-2 rounded-xl text-sm font-bold bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 whitespace-nowrap transition">
+            🏥 보건소 (<span id="count-health">0</span>)
           </button>
         </div>
       </div>
@@ -855,6 +866,43 @@
         address: '경기도 수원시 권선구 곡반정로 120', phone: '031-227-8006',
         hours: '평일 09:00~18:00 / 토 09:00~13:00',
         lat: 37.2448, lng: 127.0255
+      },
+      // 청록색 마커: 수원시 4개 구 보건소 (수원시보건소 공식 홈페이지 2026.12.30 확인)
+      {
+        id: 15, type: 'health', name: '장안구보건소',
+        dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
+        operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
+        extraInfo: '모자보건실 031-5191-0179·0178 / 예방접종실 031-5191-0173·0171',
+        address: '경기도 수원시 장안구 송원로 101 (조원동)', phone: '031-5191-0118',
+        hours: '평일 09:00~18:00 / 주말·공휴일 휴무',
+        lat: 37.30437, lng: 127.01029
+      },
+      {
+        id: 16, type: 'health', name: '권선구보건소',
+        dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
+        operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
+        extraInfo: '모자보건실 031-5191-0379·0376 / 예방접종실 031-5191-0371·0369',
+        address: '경기도 수원시 권선구 호매실로 22-50 (탑동)', phone: '031-5191-0317',
+        hours: '평일 09:00~18:00 / 주말·공휴일 휴무',
+        lat: 37.25874, lng: 126.97113
+      },
+      {
+        id: 17, type: 'health', name: '팔달구보건소',
+        dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
+        operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
+        extraInfo: '모자보건실 031-5191-0578·0581 / 예방접종실 031-5191-0569·0570',
+        address: '경기도 수원시 팔달구 팔달산로 6 (교동)', phone: '031-5191-0517',
+        hours: '평일 09:00~18:00 / 주말·공휴일 휴무',
+        lat: 37.27148, lng: 127.01253
+      },
+      {
+        id: 18, type: 'health', name: '영통구보건소',
+        dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
+        operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
+        extraInfo: '모자보건실 031-5191-0778·0781 / 예방접종실 031-5191-0770·0771',
+        address: '경기도 수원시 영통구 영통로 396 (영통동)', phone: '031-5191-0717',
+        hours: '평일 09:00~18:00 / 주말·공휴일 휴무',
+        lat: 37.25693, lng: 127.06951
       }
     ];
 
@@ -1156,11 +1204,21 @@
       document.getElementById('count-red').textContent = hospitalsData.filter(h => h.type === 'red').length;
       document.getElementById('count-blue').textContent = hospitalsData.filter(h => h.type === 'blue').length;
       document.getElementById('count-night').textContent = hospitalsData.filter(h => h.isNightHoliday).length;
+      document.getElementById('count-health').textContent = hospitalsData.filter(h => h.type === 'health').length;
 
       renderHospitals();
     }
 
     function createCustomIcon(type, emergency, isNightHoliday) {
+      if (type === 'health') {
+        return L.divIcon({
+          className: '',
+          html: `<div class="custom-pin pin-health" style="width:36px;height:36px;"><i class="fa-solid fa-house-medical text-sm"></i></div>`,
+          iconSize: [36, 36],
+          iconAnchor: [18, 36],
+          popupAnchor: [0, -34]
+        });
+      }
       const pinClass = isNightHoliday ? 'pin-night' : (type === 'red' ? 'pin-red' : 'pin-blue');
       const iconName = isNightHoliday ? 'fa-moon' : (emergency ? 'fa-truck-medical' : (type === 'red' ? 'fa-baby' : 'fa-hospital'));
       return L.divIcon({
@@ -1174,7 +1232,7 @@
 
     function filterHospitals(type) {
       currentHospitalFilter = type;
-      const btns = ['all', 'red', 'blue', 'night'];
+      const btns = ['all', 'red', 'blue', 'night', 'health'];
       btns.forEach(b => {
         const el = document.getElementById(`hfilter-${b}`);
         if (b === type) {
@@ -1182,14 +1240,20 @@
           if (b === 'red') el.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-red-600 text-white shadow-sm whitespace-nowrap transition';
           if (b === 'blue') el.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white shadow-sm whitespace-nowrap transition';
           if (b === 'night') el.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-amber-500 text-slate-950 shadow-sm whitespace-nowrap transition';
+          if (b === 'health') el.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-teal-600 text-white shadow-sm whitespace-nowrap transition';
         } else {
           if (b === 'all') el.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition';
           if (b === 'red') el.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 whitespace-nowrap transition';
           if (b === 'blue') el.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 whitespace-nowrap transition';
           if (b === 'night') el.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 whitespace-nowrap transition';
+          if (b === 'health') el.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-teal-50 text-teal-700 border border-teal-200 hover:bg-teal-100 whitespace-nowrap transition';
         }
       });
       renderHospitals();
+      if (type === 'health' && map) {
+        const hcs = hospitalsData.filter(h => h.type === 'health');
+        if (hcs.length) map.fitBounds(L.latLngBounds(hcs.map(h => [h.lat, h.lng])), { paddingTopLeft: [55, 60], paddingBottomRight: [55, 45] });
+      }
     }
 
     function renderHospitals() {
@@ -1203,14 +1267,18 @@
         filtered = hospitalsData.filter(h => h.type === currentHospitalFilter);
       } else if (currentHospitalFilter === 'night') {
         filtered = hospitalsData.filter(h => h.isNightHoliday);
+      } else if (currentHospitalFilter === 'health') {
+        filtered = hospitalsData.filter(h => h.type === 'health');
       }
 
       filtered.forEach(h => {
-        const badgeHtml = h.isNightHoliday
-          ? '<span class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">🌙 야간·휴일 진료</span>'
-          : (h.type === 'red'
-              ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700">소아/가정의학</span>'
-              : '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700">일반 병의원</span>');
+        const badgeHtml = h.type === 'health'
+          ? '<span class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-teal-100 text-teal-800 border border-teal-200">🏥 보건소</span>'
+          : (h.isNightHoliday
+              ? '<span class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">🌙 야간·휴일 진료</span>'
+              : (h.type === 'red'
+                  ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700">소아/가정의학</span>'
+                  : '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700">일반 병의원</span>'));
 
         const popupHtml = `
           <div style="min-width:220px; font-family:'Noto Sans KR',sans-serif;">
@@ -1218,6 +1286,7 @@
             <div style="font-weight:800; font-size:15px; color:#0F172A; margin-bottom:2px;">${h.name}</div>
             <div style="font-size:12px; color:#334155; margin-bottom:4px;">진료과목: <b>${h.dept}</b></div>
             <div style="font-size:12px; color:#B45309; font-weight:700; margin-bottom:4px;"><i class="fa-regular fa-clock"></i> ${h.operatingInfo}</div>
+            ${h.extraInfo ? `<div style="font-size:12px; color:#0F766E; font-weight:700; margin-bottom:4px;">${h.extraInfo}</div>` : ''}
             <div style="font-size:12px; color:#475569; margin-bottom:6px;"><i class="fa-solid fa-location-dot" style="color:#94A3B8;"></i> ${h.address}</div>
             <a href="tel:${h.phone}" style="display:inline-flex; align-items:center; gap:6px; background:#2563EB; color:white; font-weight:700; font-size:12px; padding:6px 12px; border-radius:10px; text-decoration:none;">
               <i class="fa-solid fa-phone"></i> ${h.phone} 전화걸기
@@ -1231,9 +1300,11 @@
         markerMap[h.id] = marker;
 
         // 목록 카드 생성
-        const borderAccent = h.isNightHoliday
-          ? 'border-l-4 border-l-amber-500 ring-1 ring-amber-200'
-          : (h.type === 'red' ? 'border-l-4 border-l-red-500' : 'border-l-4 border-l-blue-600');
+        const borderAccent = h.type === 'health'
+          ? 'border-l-4 border-l-teal-500'
+          : (h.isNightHoliday
+              ? 'border-l-4 border-l-amber-500 ring-1 ring-amber-200'
+              : (h.type === 'red' ? 'border-l-4 border-l-red-500' : 'border-l-4 border-l-blue-600'));
         const card = document.createElement('div');
         card.className = `bg-white rounded-2xl p-4 shadow-sm border border-slate-100 ${borderAccent} hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-2.5`;
         card.onclick = () => focusHospital(h);
@@ -1245,6 +1316,7 @@
             </div>
             <h4 class="text-base font-extrabold text-slate-900">${h.name}</h4>
             <p class="text-xs font-bold text-amber-800 mt-1"><i class="fa-regular fa-clock mr-1"></i>${h.operatingInfo}</p>
+            ${h.extraInfo ? `<p class="text-xs font-bold text-teal-700 mt-0.5"><i class="fa-solid fa-syringe mr-1"></i>${h.extraInfo}</p>` : ''}
             <p class="text-xs text-slate-600 mt-0.5"><i class="fa-solid fa-location-dot text-slate-400 mr-1"></i>${h.address}</p>
           </div>
           <div class="flex items-center justify-between pt-2 border-t border-slate-100">
@@ -2798,6 +2870,231 @@
       }
     };
 
+    // ---- 🏥 관할 보건소 (공식 홈페이지·지도에서 확인한 값만 수록 / 2026-12-30 확인) ----
+    const HEALTH_CENTERS = {
+      '경기도|수원시': {
+        label: '경기도 수원시',
+        intro: '수원시는 4개 구별로 보건소가 있어요. 거주지 구 보건소에서 임산부 등록(엽산제·철분제), 모자보건 상담, 예방접종, 일반진료를 받을 수 있어요.',
+        centers: [
+          { name: '장안구보건소', address: '경기도 수원시 장안구 송원로 101 (조원동)', tel: '031-5191-0118',
+            mch: ['031-5191-0179', '031-5191-0178'], vac: ['031-5191-0173', '031-5191-0171'],
+            hours: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무' },
+          { name: '권선구보건소', address: '경기도 수원시 권선구 호매실로 22-50 (탑동)', tel: '031-5191-0317',
+            mch: ['031-5191-0379', '031-5191-0376'], vac: ['031-5191-0371', '031-5191-0369'],
+            hours: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무' },
+          { name: '팔달구보건소', address: '경기도 수원시 팔달구 팔달산로 6 (교동)', tel: '031-5191-0517',
+            mch: ['031-5191-0578', '031-5191-0581'], vac: ['031-5191-0569', '031-5191-0570'],
+            hours: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무' },
+          { name: '영통구보건소', address: '경기도 수원시 영통구 영통로 396 (영통동)', tel: '031-5191-0717',
+            mch: ['031-5191-0778', '031-5191-0781'], vac: ['031-5191-0770', '031-5191-0771'],
+            hours: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무' }
+        ],
+        site: { label: '수원시보건소 홈페이지', url: 'https://health.suwon.go.kr/' },
+        source: '수원시보건소 홈페이지(대표전화번호·이용시간/휴무일) · 2026.12.30 확인'
+      },
+      '경기도|용인시': {
+        label: '경기도 용인시',
+        intro: '용인특례시는 처인·기흥·수지 3개 구 보건소가 있어요. 시 콜센터 1577-1122 또는 각 구 보건소 예방접종실로 문의하세요.',
+        centers: [
+          { name: '처인구보건소', address: '경기도 용인시 처인구 중부대로 1199 (삼가동)', tel: '1577-1122',
+            vac: ['031-6193-0067', '031-6193-0069', '031-6193-0070'],
+            hours: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무' },
+          { name: '기흥구보건소', address: '경기도 용인시 기흥구 신갈로58번길 11', tel: '1577-1122',
+            vac: ['031-6193-0316', '031-6193-0317'],
+            hours: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무' },
+          { name: '수지구보건소', address: '경기도 용인시 수지구 포은대로 435 (풍덕천동)', tel: '1577-1122',
+            vac: ['031-6193-0805', '031-6193-0807', '031-6193-0808'],
+            hours: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무' }
+        ],
+        site: { label: '용인시 보건소 홈페이지', url: 'https://www.yongin.go.kr/health/index.do' },
+        source: '용인시 보건소 홈페이지(찾아오시는 길·예방접종 안내) · 2026.12.30 확인'
+      },
+      '경기도|화성시': {
+        label: '경기도 화성시',
+        intro: '화성특례시는 만세·효행·병점·동탄 4개 구 보건소가 있어요. 거주지 구 보건소에서 임산부 등록·모자보건·예방접종을 안내받을 수 있어요.',
+        centers: [
+          { name: '만세구보건소', address: '경기도 화성시 만세구 향남읍 3.1만세로 1055', tel: '031-5189-2551',
+            hours: '평일 09:00~18:00 (점심 12:00~13:00) · 방문 전 전화 확인' },
+          { name: '효행구보건소', address: '경기도 화성시 효행구 봉담읍 동화새터길 109', tel: '031-5189-6269',
+            hours: '평일 09:00~18:00 (점심 12:00~13:00) · 방문 전 전화 확인' },
+          { name: '병점구보건소', address: '경기도 화성시 병점구 떡전골로 72-3', tel: '031-5189-4430',
+            hours: '평일 09:00~18:00 (점심 12:00~13:00) · 방문 전 전화 확인' },
+          { name: '동탄구보건소', address: '경기도 화성시 동탄구 노작로 226-9', tel: '031-5189-4377',
+            hours: '평일 09:00~18:00 (점심 12:00~13:00) · 방문 전 전화 확인' }
+        ],
+        site: { label: '화성특례시 보건소 홈페이지', url: 'https://www.hscity.go.kr/health/index.do' },
+        source: '화성특례시 보건소 홈페이지(찾아오시는 길)·화성시청 기관 안내 · 2026.12.30 확인'
+      },
+      '경기도|성남시': {
+        label: '경기도 성남시',
+        intro: '성남시는 수정·중원·분당 3개 구 보건소가 있어요. 거주지 구 보건소에서 임산부 등록·모자보건·예방접종을 받을 수 있어요.',
+        centers: [
+          { name: '수정구보건소', address: '경기도 성남시 수정구 수정로 218 (신흥동)', tel: '031-729-3870',
+            hours: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무' },
+          { name: '중원구보건소', address: '경기도 성남시 중원구 금상로 137 (상대원동)', tel: '031-729-3930',
+            hours: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무' },
+          { name: '분당구보건소', address: '경기도 성남시 분당구 정자일로 159 (정자동)', tel: '031-729-3990',
+            hours: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무' }
+        ],
+        site: { label: '성남시 보건소 홈페이지', url: 'https://www.seongnam.go.kr/health/index' },
+        source: '성남시 보건소 홈페이지(운영시간·주소·전화) · 2026.12.30 확인'
+      },
+      '경기도|안양시': {
+        label: '경기도 안양시',
+        intro: '안양시는 만안·동안 2개 구 보건소가 있어요. 예방접종 상담은 구 보건소 예방접종 번호로 문의하세요.',
+        centers: [
+          { name: '만안구보건소', address: '경기도 안양시 만안구 문예로 48 (안양동)', tel: '031-8045-3472',
+            vac: ['031-8045-3208', '031-8045-7904'],
+            hours: '운영시간은 보건소 홈페이지·전화로 확인해 주세요' },
+          { name: '동안구보건소', address: '경기도 안양시 동안구 평촌대로253번길 41 (비산동)', tel: '031-8045-4472',
+            vac: ['031-8045-4400', '031-8045-4861'],
+            hours: '운영시간은 보건소 홈페이지·전화로 확인해 주세요' }
+        ],
+        site: { label: '안양시 보건소 홈페이지', url: 'https://www.anyang.go.kr/health/index.do' },
+        source: '안양시 보건소 홈페이지(보건소 안내·예방접종 상담) · 2026.12.30 확인'
+      },
+      '경기도|안산시': {
+        label: '경기도 안산시',
+        intro: '안산시는 상록수·단원 2개 구 보건소가 있어요. 시 콜센터 1666-1234로도 문의할 수 있어요.',
+        centers: [
+          { name: '상록수보건소', address: '경기도 안산시 상록구 차돌배기로1길 5 (사동)', tel: '031-481-5551',
+            hours: '운영시간은 보건소 홈페이지·전화로 확인해 주세요' },
+          { name: '단원보건소', address: '경기도 안산시 단원구 화랑로 250 (초지동)', tel: '031-481-6347',
+            hours: '운영시간은 보건소 홈페이지·전화로 확인해 주세요' }
+        ],
+        site: { label: '안산시 보건소 홈페이지', url: 'https://www.ansan.go.kr/health/main/main.do' },
+        source: '안산시 보건소 홈페이지·경기도 지역보건의료기관 현황·지도 정보 · 2026.12.30 확인'
+      },
+      '전북특별자치도|김제시': {
+        label: '전북특별자치도 김제시',
+        intro: '김제시보건소 1층에 진료실·예방접종실·모자보건실이 있어요. 대표번호 063-547-4000 / 540-1300.',
+        centers: [
+          { name: '김제시보건소', address: '전북특별자치도 김제시 성산길 138', tel: '063-540-1340',
+            mch: ['063-540-1320', '063-540-1323'], vac: ['063-540-1369', '063-540-6254'],
+            hours: '월~금 09:00~18:00 / 일·공휴일 휴무 · 예방접종 09:00~11:40, 13:00~16:00' }
+        ],
+        site: { label: '김제시 보건소 홈페이지', url: 'https://www.gimje.go.kr/health/index.do' },
+        source: '김제시 보건소 홈페이지(진료안내·모자보건팀·예방접종 안내) · 2026.12.30 확인'
+      }
+    };
+
+    const METRO_HEALTH_NOTE = {
+      '서울특별시': '서울은 25개 자치구마다 구립 보건소가 따로 있어요. 거주지 구 보건소에서 임산부 등록(엽산제·철분제)·모자보건 상담·예방접종을 받을 수 있어요.',
+      '인천광역시': '인천은 군·구마다 보건소가 따로 있어요. 거주지 군·구 보건소에서 임산부 등록·모자보건 상담·예방접종을 받을 수 있어요.',
+      '부산광역시': '부산은 구·군마다 보건소가 따로 있어요. 거주지 구·군 보건소에서 임산부 등록·모자보건 상담·예방접종을 받을 수 있어요.'
+    };
+
+    function telLinkHtml(num) {
+      const digits = String(num).replace(/[^0-9]/g, '');
+      return `<a href="tel:${digits}" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-teal-50 hover:bg-teal-100 text-teal-800 text-xs font-extrabold border border-teal-100 transition"><i class="fa-solid fa-phone text-[10px]"></i>${escHtml(num)}</a>`;
+    }
+
+    function healthCenterItemHtml(c) {
+      const mapQ = encodeURIComponent(c.name + ' ' + c.address);
+      return `
+        <div class="rounded-2xl border border-slate-200 bg-white p-4 space-y-2.5 shadow-sm">
+          <h4 class="text-[15px] font-extrabold text-slate-900 flex items-center gap-1.5">
+            <i class="fa-solid fa-house-medical text-teal-600"></i>${escHtml(c.name)}
+          </h4>
+          <p class="text-xs text-slate-600 leading-relaxed"><i class="fa-solid fa-location-dot text-slate-400 mr-1"></i>${escHtml(c.address)}</p>
+          ${c.hours ? `<p class="text-xs font-bold text-amber-800 leading-relaxed"><i class="fa-regular fa-clock mr-1"></i>${escHtml(c.hours)}</p>` : ''}
+          <div class="space-y-1.5">
+            <div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-extrabold text-slate-500 w-16 flex-shrink-0">진료·대표</span>
+              ${telLinkHtml(c.tel)}
+            </div>
+            ${c.mch ? `<div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-extrabold text-slate-500 w-16 flex-shrink-0">모자보건실</span>
+              ${c.mch.map(telLinkHtml).join('')}
+            </div>` : ''}
+            ${c.vac ? `<div class="flex flex-wrap items-center gap-1.5">
+              <span class="text-[11px] font-extrabold text-slate-500 w-16 flex-shrink-0">예방접종실</span>
+              ${c.vac.map(telLinkHtml).join('')}
+            </div>` : ''}
+          </div>
+          <div class="flex gap-2 pt-0.5">
+            <a href="https://map.naver.com/p/search/${mapQ}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-3 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-xs font-extrabold border border-emerald-200 transition"><i class="fa-solid fa-map-location-dot mr-1"></i>네이버 지도</a>
+            <a href="https://map.kakao.com/?q=${mapQ}" target="_blank" rel="noopener noreferrer" class="flex-1 text-center px-3 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 text-amber-900 text-xs font-extrabold border border-amber-200 transition"><i class="fa-solid fa-map-location-dot mr-1"></i>카카오맵</a>
+          </div>
+        </div>`;
+    }
+
+    function healthSearchLinksHtml(keyword) {
+      const kw = `"${keyword} 보건소"`;
+      const q = encodeURIComponent(`${keyword} 보건소`);
+      return `
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <a href="https://map.naver.com/p/search/${q}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 hover:bg-emerald-100 active:scale-[0.99] px-3.5 py-3 text-sm font-extrabold text-emerald-800 transition sm:col-span-2">
+            <span class="w-8 h-8 rounded-xl bg-emerald-600 text-white flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-map-location-dot text-sm"></i></span>
+            <span class="flex-1 leading-snug">${escHtml(kw)} 찾기 — 네이버 지도<span class="block text-[11px] font-bold text-emerald-700/70">검색어가 자동으로 입력돼요</span></span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-emerald-500"></i>
+          </a>
+          <a href="https://map.kakao.com/?q=${q}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 hover:bg-amber-100 active:scale-[0.99] px-3.5 py-3 text-sm font-extrabold text-amber-900 transition">
+            <span class="w-8 h-8 rounded-xl bg-amber-400 text-amber-950 flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-map-location-dot text-sm"></i></span>
+            <span class="flex-1 leading-snug">카카오맵<span class="block text-[11px] font-bold text-amber-800/70">"${escHtml(keyword)} 보건소"</span></span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-amber-600"></i>
+          </a>
+          <a href="https://www.google.com/maps/search/${q}" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 rounded-2xl border border-slate-300 bg-slate-100 hover:bg-slate-200 active:scale-[0.99] px-3.5 py-3 text-sm font-extrabold text-slate-800 transition">
+            <span class="w-8 h-8 rounded-xl bg-slate-700 text-white flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-map-location-dot text-sm"></i></span>
+            <span class="flex-1 leading-snug">구글 지도<span class="block text-[11px] font-bold text-slate-500">"${escHtml(keyword)} 보건소"</span></span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-slate-500"></i>
+          </a>
+          <a href="https://www.e-health.go.kr/" target="_blank" rel="noopener noreferrer" class="flex items-center gap-2.5 rounded-2xl border border-teal-200 bg-teal-50 hover:bg-teal-100 active:scale-[0.99] px-3.5 py-3 text-sm font-extrabold text-teal-800 transition sm:col-span-2">
+            <span class="w-8 h-8 rounded-xl bg-teal-600 text-white flex items-center justify-center flex-shrink-0"><i class="fa-solid fa-house-medical text-sm"></i></span>
+            <span class="flex-1 leading-snug">e보건소 공공보건포털<span class="block text-[11px] font-bold text-teal-700/70">전국 보건소·보건지소 정보 (e-health.go.kr)</span></span>
+            <i class="fa-solid fa-arrow-up-right-from-square text-[11px] text-teal-500"></i>
+          </a>
+        </div>`;
+    }
+
+    function healthCenterCardHtml(st, keyword, regionLabel, isMetroAll, isEtc) {
+      const hc = HEALTH_CENTERS[`${st.sido}|${st.sigungu}`] || null;
+      if (hc) {
+        return `
+        <div id="region-health-card" class="bg-white rounded-3xl p-5 shadow-sm border border-teal-100 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-house-medical text-teal-600"></i>🏥 관할 보건소
+            </h3>
+            <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 text-[11px] font-extrabold border border-teal-100">${escHtml(hc.label)}</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${escHtml(hc.intro)}</p>
+          <div class="space-y-2.5">${hc.centers.map(healthCenterItemHtml).join('')}</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <a href="${hc.site.url}" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 rounded-2xl border border-teal-200 bg-teal-50 hover:bg-teal-100 active:scale-[0.99] px-3.5 py-3 text-sm font-extrabold text-teal-800 transition">
+              <i class="fa-solid fa-globe"></i>${escHtml(hc.site.label)}
+            </a>
+            <a href="https://www.e-health.go.kr/" target="_blank" rel="noopener noreferrer" class="flex items-center justify-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 hover:bg-slate-100 active:scale-[0.99] px-3.5 py-3 text-sm font-extrabold text-slate-700 transition">
+              <i class="fa-solid fa-house-medical"></i>e보건소 공공보건포털
+            </a>
+          </div>
+          <p class="text-[11px] text-slate-500 font-medium leading-relaxed">
+            <i class="fa-solid fa-circle-info mr-1"></i>전화번호·운영시간은 바뀔 수 있으니 방문 전 전화로 확인해 주세요.<br>
+            출처: ${escHtml(hc.source)}
+          </p>
+        </div>`;
+      }
+      const metroNote = METRO_HEALTH_NOTE[st.sido] || '';
+      const intro = metroNote
+        ? metroNote
+        : `${escHtml(regionLabel)}의 보건소는 아래 지도에서 "${escHtml(keyword)} 보건소"로 검색하거나 e보건소 공공보건포털에서 찾을 수 있어요. 임산부 등록(엽산제·철분제)·모자보건 상담·예방접종은 가까운 보건소에서 받을 수 있어요.`;
+      return `
+        <div id="region-health-card" class="bg-white rounded-3xl p-5 shadow-sm border border-teal-100 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <h3 class="text-base sm:text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-house-medical text-teal-600"></i>🏥 관할 보건소
+            </h3>
+            <span class="px-2.5 py-1 rounded-full bg-teal-50 text-teal-700 text-[11px] font-extrabold border border-teal-100">${escHtml(keyword)}</span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">${intro}</p>
+          <p class="text-xs font-extrabold text-teal-800 leading-relaxed"><i class="fa-solid fa-magnifying-glass mr-1"></i>"${escHtml(keyword)} 보건소" — 가까운 보건소 찾기</p>
+          ${healthSearchLinksHtml(keyword)}
+          <p class="text-[11px] text-slate-500 font-medium leading-relaxed">
+            <i class="fa-solid fa-circle-info mr-1"></i>보건소마다 운영시간·예방접종 요일이 달라요. 방문 전 전화로 확인해 주세요.
+          </p>
+        </div>`;
+    }
+
     function escHtml(s) {
       return String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     }
@@ -2988,6 +3285,8 @@
           </div>`;
       }
 
+      html += healthCenterCardHtml(st, keyword, regionLabel, isMetroAll, isEtc);
+
       html += `
         <div id="official-portal-card" class="bg-white rounded-3xl p-5 shadow-sm border border-slate-200 space-y-3">
           <div>
@@ -2997,6 +3296,12 @@
             <p class="text-xs text-slate-600 mt-1">검색어 <span class="font-extrabold text-blue-700">"${escHtml(keyword)} 출산지원금"</span>이 자동으로 연결돼요.</p>
           </div>
           ${portalButtonsHtml(keyword)}
+          <div id="official-portal-health" class="pt-3 border-t border-slate-100 space-y-2">
+            <h4 class="text-sm font-extrabold text-teal-800 flex items-center gap-1.5">
+              <i class="fa-solid fa-house-medical"></i>🏥 우리 지역 보건소 찾기
+            </h4>
+            ${healthSearchLinksHtml(keyword)}
+          </div>
         </div>`;
 
       area.innerHTML = html;
