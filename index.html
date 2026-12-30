@@ -356,6 +356,122 @@
 
     <!-- ==================== 탭 4: 돌봄 기록 (신규) ==================== -->
     <section id="tab-care" class="hidden fade-in space-y-4">
+      <!-- 👶 우리 아이 정보 (프로필) -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-blue-100 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <span aria-hidden="true">👶</span> 우리 아이 정보
+            </h2>
+            <p class="text-xs text-slate-500 mt-0.5">키·몸무게 성장 그래프와 표준 평균 비교에 사용됩니다. (이 기기에만 저장)</p>
+          </div>
+          <span id="baby-age-badge" class="self-start px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs sm:text-sm font-extrabold text-slate-600 whitespace-nowrap">생년월일을 입력해 주세요</span>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label for="baby-name-input" class="block text-sm font-bold text-slate-700 mb-1.5">아이 이름</label>
+            <input type="text" id="baby-name-input" maxlength="20" placeholder="예: 하윤, 도윤" oninput="onBabyNameInput()" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" />
+          </div>
+          <div>
+            <label for="baby-birth-input" class="block text-sm font-bold text-slate-700 mb-1.5">생년월일</label>
+            <input type="date" id="baby-birth-input" oninput="onBabyBirthInput()" onchange="onBabyBirthInput()" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" />
+          </div>
+        </div>
+
+        <div>
+          <p class="block text-sm font-bold text-slate-700 mb-1.5">성별</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" id="gender-male-btn" onclick="selectBabyGender('male')" aria-pressed="true" class="py-3 rounded-2xl text-base font-extrabold border-2 transition active:scale-[0.98] bg-blue-600 text-white border-blue-600 shadow-sm">👦 남아</button>
+            <button type="button" id="gender-female-btn" onclick="selectBabyGender('female')" aria-pressed="false" class="py-3 rounded-2xl text-base font-extrabold border-2 transition active:scale-[0.98] bg-white text-slate-600 border-slate-200 hover:bg-slate-50">👧 여아</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 📏 키 · 몸무게 기록 -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-blue-100 space-y-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-ruler-vertical text-blue-600"></i>키 · 몸무게 기록
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">측정일과 키·몸무게 중 하나만 입력해도 저장됩니다.</p>
+        </div>
+
+        <p id="growth-birth-notice" class="hidden text-xs font-bold text-amber-800 bg-amber-50 border border-amber-200 rounded-xl px-3.5 py-2.5 leading-relaxed">
+          <i class="fa-solid fa-circle-info mr-1"></i>생년월일을 입력하면 측정 개월 수가 자동으로 계산됩니다. (현재 생년월일 미입력 — 측정 개월 표시 불가)
+        </p>
+
+        <div class="space-y-3">
+          <div>
+            <label for="growth-date-input" class="block text-sm font-bold text-slate-700 mb-1.5">측정일</label>
+            <input type="date" id="growth-date-input" class="w-full px-4 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-bold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" />
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label for="growth-height-input" class="block text-sm font-bold text-slate-700 mb-1.5">키 (cm)</label>
+              <input type="number" id="growth-height-input" inputmode="decimal" step="0.1" min="20" max="200" placeholder="예: 68.0" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" />
+            </div>
+            <div>
+              <label for="growth-weight-input" class="block text-sm font-bold text-slate-700 mb-1.5">몸무게 (kg)</label>
+              <input type="number" id="growth-weight-input" inputmode="decimal" step="0.01" min="0.5" max="100" placeholder="예: 7.5" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition" />
+            </div>
+          </div>
+          <button type="button" id="growth-add-btn" onclick="addGrowthRecord()" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-base font-extrabold rounded-2xl shadow-sm transition">
+            <i class="fa-solid fa-plus mr-1.5"></i>기록 추가
+          </button>
+        </div>
+
+        <div class="pt-1 space-y-2">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-extrabold text-slate-800">성장 기록 목록 <span class="text-xs font-normal text-slate-500">(최신순)</span></h3>
+            <span id="growth-count" class="text-xs font-bold text-slate-500">0건</span>
+          </div>
+          <div id="growth-list" class="space-y-2"></div>
+        </div>
+      </div>
+
+      <!-- 📊 성장 그래프 -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-blue-100 space-y-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-chart-line text-blue-600"></i>성장 그래프
+          </h2>
+          <p class="text-xs text-slate-500 mt-0.5">WHO 영유아 성장기준(0~24개월) 위에 우리 아이 기록을 겹쳐서 보여드려요.</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" id="growth-tab-height" onclick="setGrowthMetric('height')" aria-pressed="true" class="py-3 rounded-2xl text-sm sm:text-base font-extrabold border-2 transition active:scale-[0.98] bg-blue-600 text-white border-blue-600 shadow-sm">📏 키 (cm)</button>
+          <button type="button" id="growth-tab-weight" onclick="setGrowthMetric('weight')" aria-pressed="false" class="py-3 rounded-2xl text-sm sm:text-base font-extrabold border-2 transition active:scale-[0.98] bg-white text-slate-600 border-slate-200 hover:bg-slate-50">⚖️ 몸무게 (kg)</button>
+        </div>
+
+        <!-- 현재 상태 비교 요약 -->
+        <div id="growth-summary-card" class="rounded-2xl border p-4 space-y-2 bg-blue-50/60 border-blue-200"></div>
+
+        <!-- 그래프 -->
+        <div id="growth-chart-wrap" class="rounded-2xl bg-slate-50/70 border border-slate-100 p-2.5">
+          <svg id="growth-chart-svg" class="w-full h-auto block" viewBox="0 0 340 290" preserveAspectRatio="xMidYMid meet" role="img" aria-label="WHO 성장기준과 우리 아이 성장 그래프"></svg>
+          <div id="growth-chart-empty" class="hidden text-center py-10 px-3 text-sm font-bold text-slate-500 leading-relaxed">생년월일을 입력하면 개월 수 기준으로<br>표준 성장 곡선 위에 우리 아이 기록이 표시됩니다.</div>
+        </div>
+
+        <!-- 범례 -->
+        <div class="flex flex-wrap items-center gap-x-3.5 gap-y-1.5 text-xs font-bold text-slate-600">
+          <span class="inline-flex items-center gap-1.5">
+            <span id="growth-legend-band-swatch" class="inline-block w-4 h-3 rounded-sm border" style="background-color: rgba(59,130,246,0.22); border-color: #93c5fd;"></span>
+            <span id="growth-legend-band-text">남아 3~97백분위 범위</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="inline-block w-5 border-t-2 border-dashed border-slate-500"></span>
+            <span id="growth-legend-mean-text">남아 평균 (50백분위)</span>
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <span class="inline-block w-3 h-3 rounded-full bg-white border-2 border-slate-900"></span>
+            <span>우리 아이 기록</span>
+          </span>
+        </div>
+
+        <p class="text-[11px] leading-relaxed text-slate-500">기준: WHO 영유아 성장기준 (0~24개월) · 참고용이며 정확한 진단은 소아청소년과 상담 권장</p>
+      </div>
+
       <!-- 오늘의 요약 대시보드 카드 -->
       <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-blue-100 space-y-4">
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -1212,6 +1328,16 @@
         return;
       }
       localStorage.setItem(STORAGE_BIRTH, birthVal);
+      // 돌봄기록 탭의 아이 프로필 생년월일과 연동
+      const prof = loadBabyProfile();
+      if (prof.birth !== birthVal) {
+        prof.birth = birthVal;
+        saveBabyProfileObj(prof);
+        const profBirthInput = document.getElementById('baby-birth-input');
+        if (profBirthInput && profBirthInput.value !== birthVal) profBirthInput.value = birthVal;
+        if (typeof renderBabyProfileUI === 'function') renderBabyProfileUI();
+        if (typeof renderGrowthAll === 'function') renderGrowthAll();
+      }
       renderSchedules();
       showToast('생년월일 기준으로 검진·접종 일정이 업데이트되었습니다.');
     }
@@ -1515,6 +1641,678 @@
     }
 
     // =========================================================================
+    // 8-A. 아이 프로필 · 키·몸무게 성장 기록 · WHO 성장 그래프 (0~24개월)
+    // =========================================================================
+    const STORAGE_PROFILE = 'our_baby_profile_v1';
+    const STORAGE_GROWTH = 'our_baby_growth_v1';
+    const DAYS_PER_MONTH = 30.4375;
+    const WHO_MAX_MONTH = 24;
+
+    // WHO 0~24개월 기준 [하한, 50백분위(평균), 상한]
+    // 2017 한국 소아청소년 성장도표(0~35개월) 채택 기준
+    // 키: 3rd·50th·97th / 몸무게 남아: 3rd·50th·97th / 몸무게 여아: 5th·50th·95th
+    const WHO_GROWTH_DATA = {
+      male: {
+        height: [
+          [46.3, 49.9, 53.4],
+          [51.1, 54.7, 58.4],
+          [54.7, 58.4, 62.2],
+          [57.6, 61.4, 65.3],
+          [60, 63.9, 67.8],
+          [61.9, 65.9, 69.9],
+          [63.6, 67.6, 71.6],
+          [65.1, 69.2, 73.2],
+          [66.5, 70.6, 74.7],
+          [67.7, 72, 76.2],
+          [69, 73.3, 77.6],
+          [70.2, 74.5, 78.9],
+          [71.3, 75.7, 80.2],
+          [72.4, 76.9, 81.5],
+          [73.4, 78, 82.7],
+          [74.4, 79.1, 83.9],
+          [75.4, 80.2, 85.1],
+          [76.3, 81.2, 86.2],
+          [77.2, 82.3, 87.3],
+          [78.1, 83.2, 88.4],
+          [78.9, 84.2, 89.5],
+          [79.7, 85.1, 90.5],
+          [80.5, 86, 91.6],
+          [81.3, 86.9, 92.6],
+          [82.1, 87.8, 93.6]
+        ],
+        weight: [
+          [2.5, 3.3, 4.3],
+          [3.4, 4.5, 5.7],
+          [4.4, 5.6, 7],
+          [5.1, 6.4, 7.9],
+          [5.6, 7, 8.6],
+          [6.1, 7.5, 9.2],
+          [6.4, 7.9, 9.7],
+          [6.7, 8.3, 10.2],
+          [7, 8.6, 10.5],
+          [7.2, 8.9, 10.9],
+          [7.5, 9.2, 11.2],
+          [7.7, 9.4, 11.5],
+          [7.8, 9.6, 11.8],
+          [8, 9.9, 12.1],
+          [8.2, 10.1, 12.4],
+          [8.4, 10.3, 12.7],
+          [8.5, 10.5, 12.9],
+          [8.7, 10.7, 13.2],
+          [8.9, 10.9, 13.5],
+          [9, 11.1, 13.7],
+          [9.2, 11.3, 14],
+          [9.3, 11.5, 14.3],
+          [9.5, 11.8, 14.5],
+          [9.7, 12, 14.8],
+          [9.8, 12.2, 15.1]
+        ]
+      },
+      female: {
+        height: [
+          [45.6, 49.1, 52.7],
+          [50, 53.7, 57.4],
+          [53.2, 57.1, 60.9],
+          [55.8, 59.8, 63.8],
+          [58, 62.1, 66.2],
+          [59.9, 64, 68.2],
+          [61.5, 65.7, 70],
+          [62.9, 67.3, 71.6],
+          [64.3, 68.7, 73.2],
+          [65.6, 70.1, 74.7],
+          [66.8, 71.5, 76.1],
+          [68, 72.8, 77.5],
+          [69.2, 74, 78.9],
+          [70.3, 75.2, 80.2],
+          [71.3, 76.4, 81.4],
+          [72.4, 77.5, 82.7],
+          [73.3, 78.6, 83.9],
+          [74.3, 79.7, 85],
+          [75.2, 80.7, 86.2],
+          [76.2, 81.7, 87.3],
+          [77, 82.7, 88.4],
+          [77.9, 83.7, 89.4],
+          [78.7, 84.6, 90.5],
+          [79.6, 85.5, 91.5],
+          [80.3, 86.4, 92.5]
+        ],
+        weight: [
+          [2.5, 3.2, 4],
+          [3.3, 4.2, 5.2],
+          [4.1, 5.1, 6.3],
+          [4.7, 5.8, 7.2],
+          [5.2, 6.4, 7.9],
+          [5.6, 6.9, 8.4],
+          [6, 7.3, 8.9],
+          [6.3, 7.6, 9.4],
+          [6.5, 7.9, 9.7],
+          [6.8, 8.2, 10.1],
+          [7, 8.5, 10.4],
+          [7.2, 8.7, 10.7],
+          [7.3, 8.9, 11],
+          [7.5, 9.2, 11.3],
+          [7.7, 9.4, 11.5],
+          [7.9, 9.6, 11.8],
+          [8.1, 9.8, 12.1],
+          [8.2, 10, 12.3],
+          [8.4, 10.2, 12.6],
+          [8.6, 10.4, 12.9],
+          [8.7, 10.6, 13.1],
+          [8.9, 10.9, 13.4],
+          [9.1, 11.1, 13.6],
+          [9.2, 11.3, 13.9],
+          [9.4, 11.5, 14.2]
+        ]
+      }
+    };
+
+    let growthMetric = 'height';
+
+    function escapeHtmlBasic(str) {
+      return String(str == null ? '' : str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+    }
+
+    function parseDateOnly(str) {
+      if (!str) return null;
+      const parts = String(str).split('-').map(Number);
+      if (parts.length !== 3 || parts.some(n => isNaN(n))) return null;
+      const d = new Date(parts[0], parts[1] - 1, parts[2]);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function fmtDateDot(dateStr) {
+      const d = parseDateOnly(dateStr);
+      if (!d) return dateStr;
+      return `${d.getFullYear()}.${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function fmtHeight(v) { return Number(v).toFixed(1); }
+    function fmtWeight(v) { return String(Math.round(Number(v) * 100) / 100); }
+
+    // ---------- 프로필 ----------
+    function loadBabyProfile() {
+      let p = {};
+      try { p = JSON.parse(localStorage.getItem(STORAGE_PROFILE) || '{}') || {}; } catch (e) { p = {}; }
+      return {
+        name: typeof p.name === 'string' ? p.name : '',
+        gender: p.gender === 'female' ? 'female' : 'male',
+        birth: typeof p.birth === 'string' ? p.birth : ''
+      };
+    }
+
+    function saveBabyProfileObj(p) {
+      localStorage.setItem(STORAGE_PROFILE, JSON.stringify({
+        name: p.name || '',
+        gender: p.gender === 'female' ? 'female' : 'male',
+        birth: p.birth || ''
+      }));
+    }
+
+    function getCompletedMonths(birthStr, refStr) {
+      const b = parseDateOnly(birthStr);
+      const r = parseDateOnly(refStr);
+      if (!b || !r) return null;
+      let m = (r.getFullYear() - b.getFullYear()) * 12 + (r.getMonth() - b.getMonth());
+      if (r.getDate() < b.getDate()) m -= 1;
+      return m;
+    }
+
+    function getAgeMonthsAt(birthStr, dateStr) {
+      const b = parseDateOnly(birthStr);
+      const d = parseDateOnly(dateStr);
+      if (!b || !d) return null;
+      const days = Math.round((d.getTime() - b.getTime()) / 86400000);
+      return Math.round((days / DAYS_PER_MONTH) * 10) / 10;
+    }
+
+    function applyGenderButtonStyles(g) {
+      const base = 'py-3 rounded-2xl text-base font-extrabold border-2 transition active:scale-[0.98]';
+      const male = document.getElementById('gender-male-btn');
+      const female = document.getElementById('gender-female-btn');
+      if (!male || !female) return;
+      male.className = g === 'male'
+        ? `${base} bg-blue-600 text-white border-blue-600 shadow-sm`
+        : `${base} bg-white text-slate-600 border-slate-200 hover:bg-slate-50`;
+      female.className = g === 'female'
+        ? `${base} bg-pink-500 text-white border-pink-500 shadow-sm`
+        : `${base} bg-white text-slate-600 border-slate-200 hover:bg-slate-50`;
+      male.setAttribute('aria-pressed', g === 'male' ? 'true' : 'false');
+      female.setAttribute('aria-pressed', g === 'female' ? 'true' : 'false');
+    }
+
+    function syncBirthToSchedule(birth) {
+      if (!birth) return;
+      localStorage.setItem(STORAGE_BIRTH, birth);
+      const schedInput = document.getElementById('baby-birth');
+      if (schedInput) schedInput.value = birth;
+      renderSchedules();
+    }
+
+    function onBabyNameInput() {
+      const p = loadBabyProfile();
+      const el = document.getElementById('baby-name-input');
+      p.name = el ? el.value.trim() : '';
+      saveBabyProfileObj(p);
+      renderGrowthAll();
+    }
+
+    function onBabyBirthInput() {
+      const p = loadBabyProfile();
+      const el = document.getElementById('baby-birth-input');
+      const val = el ? (el.value || '') : '';
+      if (p.birth === val) return;
+      p.birth = val;
+      saveBabyProfileObj(p);
+      syncBirthToSchedule(p.birth);
+      renderBabyProfileUI();
+      renderGrowthAll();
+    }
+
+    function selectBabyGender(g) {
+      const p = loadBabyProfile();
+      p.gender = g === 'female' ? 'female' : 'male';
+      saveBabyProfileObj(p);
+      renderBabyProfileUI();
+      renderGrowthAll();
+    }
+
+    function renderBabyProfileUI() {
+      const p = loadBabyProfile();
+      const nameEl = document.getElementById('baby-name-input');
+      const birthEl = document.getElementById('baby-birth-input');
+      if (nameEl && nameEl.value !== p.name) nameEl.value = p.name;
+      if (birthEl && birthEl.value !== p.birth) birthEl.value = p.birth;
+      applyGenderButtonStyles(p.gender);
+
+      const badge = document.getElementById('baby-age-badge');
+      const gLabel = p.gender === 'female' ? '여아' : '남아';
+      if (!p.birth) {
+        badge.textContent = '생년월일을 입력해 주세요';
+        badge.className = 'self-start px-3 py-1.5 rounded-full bg-slate-100 border border-slate-200 text-xs sm:text-sm font-extrabold text-slate-600 whitespace-nowrap';
+      } else {
+        const b = parseDateOnly(p.birth);
+        const todayStr = getTodayDateStr();
+        const t = parseDateOnly(todayStr);
+        const days = Math.round((t.getTime() - b.getTime()) / 86400000);
+        let label;
+        if (days < 0) {
+          label = `출산 예정 (D-${Math.abs(days)})`;
+        } else {
+          label = `생후 ${Math.max(0, getCompletedMonths(p.birth, todayStr))}개월`;
+        }
+        badge.textContent = `${label} · ${gLabel}`;
+        badge.className = p.gender === 'female'
+          ? 'self-start px-3 py-1.5 rounded-full bg-pink-50 border border-pink-200 text-xs sm:text-sm font-extrabold text-pink-700 whitespace-nowrap'
+          : 'self-start px-3 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-xs sm:text-sm font-extrabold text-blue-800 whitespace-nowrap';
+      }
+      const notice = document.getElementById('growth-birth-notice');
+      if (notice) notice.classList.toggle('hidden', !!p.birth);
+    }
+
+    // ---------- 성장 기록 ----------
+    function loadGrowthRecords() {
+      try {
+        const arr = JSON.parse(localStorage.getItem(STORAGE_GROWTH) || '[]');
+        if (!Array.isArray(arr)) return [];
+        return arr.filter(r => r && typeof r.date === 'string').map(r => ({
+          id: typeof r.id === 'number' ? r.id : Number(r.id) || 0,
+          date: r.date,
+          height: (typeof r.height === 'number' && isFinite(r.height)) ? r.height : null,
+          weight: (typeof r.weight === 'number' && isFinite(r.weight)) ? r.weight : null
+        })).filter(r => parseDateOnly(r.date) && (r.height !== null || r.weight !== null));
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveGrowthRecords(records) {
+      localStorage.setItem(STORAGE_GROWTH, JSON.stringify(records));
+    }
+
+    function sortGrowthAsc(records) {
+      return records.slice().sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id - b.id));
+    }
+
+    function addGrowthRecord() {
+      const dateStr = document.getElementById('growth-date-input').value || getTodayDateStr();
+      const hEl = document.getElementById('growth-height-input');
+      const wEl = document.getElementById('growth-weight-input');
+      const hRaw = (hEl.value || '').trim();
+      const wRaw = (wEl.value || '').trim();
+      if (hRaw === '' && wRaw === '') {
+        showToast('키(cm) 또는 몸무게(kg) 중 하나는 입력해 주세요.');
+        return;
+      }
+      if (!parseDateOnly(dateStr)) {
+        showToast('측정일을 올바르게 선택해 주세요.');
+        return;
+      }
+      let height = null;
+      let weight = null;
+      if (hRaw !== '') {
+        height = Number(hRaw);
+        if (!isFinite(height) || height < 20 || height > 200) {
+          showToast('키는 20~200cm 사이로 입력해 주세요.');
+          return;
+        }
+        height = Math.round(height * 100) / 100;
+      }
+      if (wRaw !== '') {
+        weight = Number(wRaw);
+        if (!isFinite(weight) || weight < 0.5 || weight > 100) {
+          showToast('몸무게는 0.5~100kg 사이로 입력해 주세요.');
+          return;
+        }
+        weight = Math.round(weight * 100) / 100;
+      }
+
+      const records = loadGrowthRecords();
+      const existing = records.find(r => r.date === dateStr);
+      if (existing) {
+        if (height !== null) existing.height = height;
+        if (weight !== null) existing.weight = weight;
+        saveGrowthRecords(sortGrowthAsc(records));
+        showToast('같은 날짜의 기록을 업데이트했습니다.');
+      } else {
+        let maxId = 0;
+        records.forEach(r => { if (r.id > maxId) maxId = r.id; });
+        const newId = Math.max(Date.now(), maxId + 1);
+        records.push({ id: newId, date: dateStr, height: height, weight: weight });
+        saveGrowthRecords(sortGrowthAsc(records));
+        showToast('성장 기록이 추가되었습니다.');
+      }
+      hEl.value = '';
+      wEl.value = '';
+      renderGrowthAll();
+    }
+
+    function deleteGrowthRecord(id) {
+      const records = loadGrowthRecords().filter(r => r.id !== id);
+      saveGrowthRecords(records);
+      renderGrowthAll();
+      showToast('성장 기록이 삭제되었습니다.');
+    }
+
+    function renderGrowthList(p) {
+      const records = sortGrowthAsc(loadGrowthRecords());
+      const listEl = document.getElementById('growth-list');
+      const countEl = document.getElementById('growth-count');
+      if (countEl) countEl.textContent = `${records.length}건`;
+      if (!listEl) return;
+      if (records.length === 0) {
+        listEl.innerHTML = '<div id="growth-empty" class="text-center py-7 text-sm font-bold text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">아직 기록이 없습니다. 첫 측정값을 추가해 보세요.</div>';
+        return;
+      }
+      listEl.innerHTML = records.slice().reverse().map(r => {
+        const m = p.birth ? getAgeMonthsAt(p.birth, r.date) : null;
+        let monthBadge;
+        if (m === null) {
+          monthBadge = '<span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-xs font-bold border border-slate-200">측정 개월: 생년월일 입력 필요</span>';
+        } else if (m < 0) {
+          monthBadge = '<span class="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 text-xs font-bold border border-amber-200">출생 전 날짜</span>';
+        } else {
+          monthBadge = `<span class="px-2 py-0.5 rounded-full bg-blue-50 text-blue-700 text-xs font-bold border border-blue-100">생후 ${m.toFixed(1)}개월</span>`;
+        }
+        const parts = [];
+        if (r.height !== null) parts.push(`<span>키 <b class="text-slate-900">${fmtHeight(r.height)}cm</b></span>`);
+        if (r.weight !== null) parts.push(`<span>몸무게 <b class="text-slate-900">${fmtWeight(r.weight)}kg</b></span>`);
+        return `
+          <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-100 rounded-2xl px-3.5 py-3" data-growth-record="${r.id}">
+            <div class="min-w-0 space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-extrabold text-slate-900">${fmtDateDot(r.date)}</span>
+                ${monthBadge}
+              </div>
+              <div class="flex items-center gap-x-3 gap-y-0.5 flex-wrap text-sm font-bold text-slate-600">
+                ${parts.join('')}
+              </div>
+            </div>
+            <button type="button" onclick="deleteGrowthRecord(${r.id})" data-growth-del="${r.id}" aria-label="${fmtDateDot(r.date)} 성장 기록 삭제" title="삭제" class="w-9 h-9 rounded-full bg-white border border-slate-200 hover:bg-red-50 hover:border-red-200 text-slate-500 hover:text-red-600 flex items-center justify-center text-xl font-bold leading-none flex-shrink-0 transition">×</button>
+          </div>`;
+      }).join('');
+    }
+
+    // ---------- WHO 기준 보간 ----------
+    function getWhoSeries(p, metric) {
+      const key = p.gender === 'female' ? 'female' : 'male';
+      return WHO_GROWTH_DATA[key][metric];
+    }
+
+    function interpWho(series, month) {
+      const m = Math.max(0, Math.min(WHO_MAX_MONTH, month));
+      const i = Math.floor(m);
+      const f = m - i;
+      const a = series[Math.min(i, WHO_MAX_MONTH)];
+      const b = series[Math.min(i + 1, WHO_MAX_MONTH)];
+      return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f, a[2] + (b[2] - a[2]) * f];
+    }
+
+    function signedDiff(val, avg, decimals) {
+      const p10 = Math.pow(10, decimals);
+      const d = Math.round((val - avg) * p10) / p10;
+      const abs = Math.abs(d).toFixed(decimals);
+      return d < 0 ? `-${abs}` : `+${abs}`;
+    }
+
+    // ---------- 현재 상태 비교 요약 ----------
+    function renderGrowthSummary(p) {
+      const card = document.getElementById('growth-summary-card');
+      if (!card) return;
+      const isGirl = p.gender === 'female';
+      const gLabel = isGirl ? '여아' : '남아';
+      card.className = 'rounded-2xl border p-4 space-y-2.5 ' + (isGirl ? 'bg-pink-50/60 border-pink-200' : 'bg-blue-50/60 border-blue-200');
+
+      const records = sortGrowthAsc(loadGrowthRecords());
+      if (!p.birth) {
+        card.innerHTML = '<p class="text-sm font-bold text-slate-600 leading-relaxed"><i class="fa-solid fa-circle-info mr-1.5 text-slate-400"></i>생년월일을 입력하면 표준 평균과 비교한 현재 성장 상태를 알려드려요.</p>';
+        return;
+      }
+      const latestH = records.slice().reverse().find(r => r.height !== null);
+      const latestW = records.slice().reverse().find(r => r.weight !== null);
+      if (!latestH && !latestW) {
+        card.innerHTML = '<p class="text-sm font-bold text-slate-600 leading-relaxed"><i class="fa-solid fa-circle-info mr-1.5 text-slate-400"></i>키나 몸무게를 기록하면 표준 평균과 비교한 현재 상태를 알려드려요.</p>';
+        return;
+      }
+      const latestRec = (latestH && latestW) ? (latestH.date >= latestW.date ? latestH : latestW) : (latestH || latestW);
+      const latestMonth = Math.max(0, getAgeMonthsAt(p.birth, latestRec.date));
+      const namePart = p.name ? ` ${escapeHtmlBasic(p.name)}` : '';
+
+      const row = (metric, rec) => {
+        const m = Math.max(0, getAgeMonthsAt(p.birth, rec.date));
+        const t = interpWho(getWhoSeries(p, metric), m);
+        const avg = t[1];
+        const val = rec[metric];
+        const unit = metric === 'height' ? 'cm' : 'kg';
+        const diff = signedDiff(val, avg, 1);
+        const label = metric === 'height' ? '키' : '몸무게';
+        const icon = metric === 'height' ? '📏' : '⚖️';
+        const valText = metric === 'height' ? fmtHeight(val) : fmtWeight(val);
+        const is5to95 = (isGirl && metric === 'weight');
+        const bandName = is5to95 ? '5~95백분위 참고 범위' : '3~97백분위 범위';
+        let bandNote;
+        let bandCls;
+        if (val < t[0] || val > t[2]) {
+          bandNote = `${bandName} ${val < t[0] ? '아래' : '위'} · 소아청소년과 상담 권장`;
+          bandCls = 'bg-amber-50 text-amber-800 border-amber-200';
+        } else {
+          bandNote = `${bandName} 안`;
+          bandCls = 'bg-emerald-50 text-emerald-700 border-emerald-200';
+        }
+        return `<div class="flex items-start gap-2.5">
+            <span class="mt-0.5 text-base leading-none" aria-hidden="true">${icon}</span>
+            <div class="min-w-0">
+              <p id="growth-summary-${metric}" class="text-sm sm:text-[15px] font-bold text-slate-800 leading-snug">${label} <b class="text-slate-900">${valText}${unit}</b> (${gLabel} 평균 ${avg.toFixed(1)}${unit}보다 ${diff}${unit})</p>
+              <span class="inline-block mt-1 px-2 py-0.5 rounded-full border text-[11px] font-bold ${bandCls}">${bandNote}</span>
+            </div>
+          </div>`;
+      };
+
+      let html = `<p id="growth-summary-title" class="text-sm sm:text-base font-extrabold text-slate-900 leading-snug">우리 아이${namePart} (생후 ${latestMonth.toFixed(1)}개월 · ${gLabel})</p>`;
+      html += '<div class="space-y-2.5">';
+      if (latestH) html += row('height', latestH);
+      if (latestW) html += row('weight', latestW);
+      html += '</div>';
+      const maxMonth = Math.max(
+        latestH ? getAgeMonthsAt(p.birth, latestH.date) : 0,
+        latestW ? getAgeMonthsAt(p.birth, latestW.date) : 0
+      );
+      if (maxMonth > WHO_MAX_MONTH) {
+        html += `<p class="text-[11px] font-bold text-amber-700 leading-relaxed"><i class="fa-solid fa-circle-info mr-1"></i>기록한 개월 수(생후 ${maxMonth.toFixed(1)}개월)가 기준 범위(0~24개월)를 넘어 24개월 기준값으로 비교했습니다.</p>`;
+      }
+      card.innerHTML = html;
+    }
+
+    // ---------- 그래프 ----------
+    function renderGrowthToggle() {
+      const base = 'py-3 rounded-2xl text-sm sm:text-base font-extrabold border-2 transition active:scale-[0.98]';
+      const hBtn = document.getElementById('growth-tab-height');
+      const wBtn = document.getElementById('growth-tab-weight');
+      if (!hBtn || !wBtn) return;
+      hBtn.className = growthMetric === 'height'
+        ? `${base} bg-blue-600 text-white border-blue-600 shadow-sm`
+        : `${base} bg-white text-slate-600 border-slate-200 hover:bg-slate-50`;
+      wBtn.className = growthMetric === 'weight'
+        ? `${base} bg-blue-600 text-white border-blue-600 shadow-sm`
+        : `${base} bg-white text-slate-600 border-slate-200 hover:bg-slate-50`;
+      hBtn.setAttribute('aria-pressed', growthMetric === 'height' ? 'true' : 'false');
+      wBtn.setAttribute('aria-pressed', growthMetric === 'weight' ? 'true' : 'false');
+    }
+
+    function setGrowthMetric(metric) {
+      growthMetric = metric === 'weight' ? 'weight' : 'height';
+      renderGrowthAll();
+    }
+
+    function niceStep(range, count) {
+      const raw = range / Math.max(1, count);
+      const mag = Math.pow(10, Math.floor(Math.log10(raw)));
+      const norm = raw / mag;
+      let mult = 10;
+      if (norm <= 1) mult = 1;
+      else if (norm <= 2) mult = 2;
+      else if (norm <= 2.5) mult = 2.5;
+      else if (norm <= 5) mult = 5;
+      return mult * mag;
+    }
+
+    function renderGrowthChart(p) {
+      const svg = document.getElementById('growth-chart-svg');
+      const emptyEl = document.getElementById('growth-chart-empty');
+      const bandTextEl = document.getElementById('growth-legend-band-text');
+      const meanTextEl = document.getElementById('growth-legend-mean-text');
+      const swatchEl = document.getElementById('growth-legend-band-swatch');
+      if (!svg || !emptyEl) return;
+
+      const metric = growthMetric;
+      const isGirl = p.gender === 'female';
+      const gLabel = isGirl ? '여아' : '남아';
+      const is5to95 = isGirl && metric === 'weight';
+
+      if (bandTextEl) bandTextEl.textContent = is5to95 ? '여아 5~95백분위 참고 범위' : `${gLabel} 3~97백분위 범위`;
+      if (meanTextEl) meanTextEl.textContent = `${gLabel} 평균 (50백분위)`;
+      if (swatchEl) {
+        swatchEl.className = 'inline-block w-4 h-3 rounded-sm border';
+        swatchEl.style.backgroundColor = isGirl ? 'rgba(236,72,153,0.22)' : 'rgba(59,130,246,0.22)';
+        swatchEl.style.borderColor = isGirl ? '#f9a8d4' : '#93c5fd';
+      }
+
+      if (!p.birth) {
+        svg.classList.add('hidden');
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+      svg.classList.remove('hidden');
+
+      const series = getWhoSeries(p, metric);
+      const records = sortGrowthAsc(loadGrowthRecords());
+      const pts = [];
+      records.forEach(r => {
+        const v = r[metric];
+        if (v === null) return;
+        const m = getAgeMonthsAt(p.birth, r.date);
+        if (m === null || m < 0) return;
+        pts.push({ m: m, v: v, date: r.date });
+      });
+      const maxRecM = pts.reduce((mx, pt) => Math.max(mx, pt.m), 0);
+      let xMax;
+      if (maxRecM > WHO_MAX_MONTH) xMax = Math.min(60, Math.ceil(maxRecM));
+      else xMax = Math.max(12, Math.min(WHO_MAX_MONTH, Math.ceil(maxRecM)));
+
+      // Y 범위
+      const vals = [];
+      const bandEnd = Math.min(xMax, WHO_MAX_MONTH);
+      for (let m = 0; m <= bandEnd; m++) {
+        const t = interpWho(series, m);
+        vals.push(t[0], t[1], t[2]);
+      }
+      if (xMax > WHO_MAX_MONTH) {
+        const t = interpWho(series, WHO_MAX_MONTH);
+        vals.push(t[0], t[1], t[2]);
+      }
+      pts.forEach(pt => vals.push(pt.v));
+      let yMin = Math.min.apply(null, vals);
+      let yMax = Math.max.apply(null, vals);
+      const span = Math.max(yMax - yMin, 1);
+      const pad = span * 0.09;
+      yMin -= pad;
+      yMax += pad;
+
+      const W = 340, H = 290;
+      const M = { l: 36, r: 12, t: 16, b: 30 };
+      const plotW = W - M.l - M.r;
+      const plotH = H - M.t - M.b;
+      const px = m => M.l + (Math.max(0, Math.min(m, xMax)) / xMax) * plotW;
+      const py = v => M.t + (1 - (v - yMin) / (yMax - yMin)) * plotH;
+
+      const step = niceStep(yMax - yMin, 6);
+      const ticks = [];
+      for (let tv = Math.ceil(yMin / step) * step; tv <= yMax + 1e-9; tv += step) {
+        ticks.push(Math.round(tv * 1000) / 1000);
+      }
+
+      const xStep = xMax <= 12 ? 3 : (xMax <= 24 ? 4 : Math.ceil(xMax / 6));
+      const xTicks = [];
+      for (let m = 0; m <= xMax; m += xStep) xTicks.push(m);
+      if (xTicks.indexOf(xMax) === -1 && (xMax - xTicks[xTicks.length - 1]) >= xStep * 0.5) xTicks.push(xMax);
+
+      const bandLow = [], bandHigh = [], meanPts = [];
+      for (let m = 0; m <= xMax; m++) {
+        const t = interpWho(series, Math.min(m, WHO_MAX_MONTH));
+        bandLow.push([px(m), py(t[0])]);
+        meanPts.push([px(m), py(t[1])]);
+        bandHigh.push([px(m), py(t[2])]);
+      }
+      const ptStr = arr => arr.map(pt => `${pt[0].toFixed(1)},${pt[1].toFixed(1)}`).join(' L');
+      const bandPath = 'M' + ptStr(bandHigh) + ' L' + ptStr(bandLow.slice().reverse()) + ' Z';
+      const meanPath = 'M' + ptStr(meanPts);
+      const bandFill = isGirl ? '#F472B6' : '#60A5FA';
+      const bandStroke = isGirl ? '#F9A8D4' : '#93C5FD';
+      const meanStroke = isGirl ? '#BE185D' : '#1D4ED8';
+
+      let inner = '';
+      ticks.forEach(tv => {
+        const y = py(tv).toFixed(1);
+        inner += `<line x1="${M.l}" y1="${y}" x2="${W - M.r}" y2="${y}" stroke="#E2E8F0" stroke-width="1" />`;
+        inner += `<text x="${M.l - 6}" y="${(py(tv) + 3.5).toFixed(1)}" text-anchor="end" font-size="10" font-weight="600" fill="#64748B">${String(Math.round(tv * 100) / 100)}</text>`;
+      });
+      xTicks.forEach(m => {
+        const x = px(m).toFixed(1);
+        inner += `<line x1="${x}" y1="${H - M.b}" x2="${x}" y2="${H - M.b + 4}" stroke="#CBD5E1" stroke-width="1" />`;
+        inner += `<text x="${x}" y="${H - M.b + 16}" text-anchor="middle" font-size="10" font-weight="600" fill="#64748B">${m}</text>`;
+      });
+      inner += `<text x="${W - M.r}" y="${H - 3}" text-anchor="end" font-size="10" font-weight="700" fill="#94A3B8">생후 개월 수</text>`;
+
+      inner += `<path id="g-band" data-gender="${isGirl ? 'female' : 'male'}" d="${bandPath}" fill="${bandFill}" fill-opacity="0.22" stroke="${bandStroke}" stroke-width="1" />`;
+      inner += `<path id="g-mean" data-gender="${isGirl ? 'female' : 'male'}" d="${meanPath}" fill="none" stroke="${meanStroke}" stroke-width="1.5" stroke-dasharray="5 4" stroke-linecap="round" />`;
+
+      inner += `<line x1="${M.l}" y1="${M.t}" x2="${M.l}" y2="${H - M.b}" stroke="#CBD5E1" stroke-width="1" />`;
+      inner += `<line x1="${M.l}" y1="${H - M.b}" x2="${W - M.r}" y2="${H - M.b}" stroke="#CBD5E1" stroke-width="1" />`;
+
+      if (pts.length > 1) {
+        const lineD = 'M' + pts.map(pt => `${px(pt.m).toFixed(1)},${py(pt.v).toFixed(1)}`).join(' L');
+        inner += `<path id="g-line" d="${lineD}" fill="none" stroke="#0F172A" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" />`;
+      }
+      pts.forEach(pt => {
+        const cx = px(pt.m);
+        const cy = py(pt.v);
+        inner += `<circle class="g-pt" cx="${cx.toFixed(1)}" cy="${cy.toFixed(1)}" r="4.5" fill="#FFFFFF" stroke="#0F172A" stroke-width="2.5" />`;
+        const label = metric === 'height' ? fmtHeight(pt.v) : fmtWeight(pt.v);
+        let anchor = 'middle';
+        let tx = cx;
+        if (cx > W - M.r - 24) { anchor = 'end'; tx = cx + 4; }
+        else if (cx < M.l + 20) { anchor = 'start'; tx = cx - 4; }
+        let ty = cy - 9;
+        if (ty < M.t + 11) ty = cy + 17;
+        inner += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}" font-size="11" font-weight="800" fill="#0F172A">${label}</text>`;
+      });
+
+      if (pts.length === 0) {
+        inner += `<text x="${(M.l + plotW / 2).toFixed(1)}" y="${(H - M.b - 12).toFixed(1)}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#64748B" paint-order="stroke" stroke="#FFFFFF" stroke-width="3">기록을 추가하면 우리 아이 추이가 여기에 표시됩니다</text>`;
+      }
+
+      svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+      svg.setAttribute('data-gender', isGirl ? 'female' : 'male');
+      svg.setAttribute('data-metric', metric);
+      svg.innerHTML = inner;
+    }
+
+    function renderGrowthAll() {
+      const p = loadBabyProfile();
+      renderGrowthList(p);
+      renderGrowthSummary(p);
+      renderGrowthChart(p);
+      renderGrowthToggle();
+    }
+
+    function initGrowthSection() {
+      renderBabyProfileUI();
+      const dateEl = document.getElementById('growth-date-input');
+      if (dateEl && !dateEl.value) dateEl.value = getTodayDateStr();
+      renderGrowthAll();
+    }
+
+    // =========================================================================
     // 9. 신규 기능 2: 출산 직후 행정·복지 체크리스트 - localStorage
     // =========================================================================
     const STORAGE_ADMIN_DONE = 'babycare_admin_done';
@@ -1594,8 +2392,12 @@
 
     // 초기화 실행
     window.addEventListener('DOMContentLoaded', () => {
-      // 기본 생년월일이 없으면 오늘 날짜로 기본값 세팅(예비부모 체험 편의)
-      if (!localStorage.getItem(STORAGE_BIRTH)) {
+      // 돌봄기록 탭의 아이 프로필 생년월일이 있으면 접종·검진 일정과 연동
+      const initProfile = loadBabyProfile();
+      if (initProfile.birth) {
+        localStorage.setItem(STORAGE_BIRTH, initProfile.birth);
+      } else if (!localStorage.getItem(STORAGE_BIRTH)) {
+        // 기본 생년월일이 없으면 오늘 날짜로 기본값 세팅(예비부모 체험 편의)
         const todayStr = new Date().toISOString().split('T')[0];
         localStorage.setItem(STORAGE_BIRTH, todayStr);
       }
@@ -1605,6 +2407,7 @@
       renderSchedules();
       renderCareDashboard();
       renderAdminChecklist();
+      initGrowthSection();
     });
   </script>
 </body>
