@@ -1,0 +1,1582 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>우리아이 케어 - 신생아 통합 돌봄</title>
+  <meta name="description" content="주변 병의원 지도, 신생아 30대 증상 대처법, 예방접종·검진 D-Day, 돌봄 기록, 출산 후 행정 체크리스트를 한곳에서 확인하세요." />
+  <!-- Open Graph (카카오톡 링크 미리보기) -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="우리아이 케어" />
+  <meta property="og:title" content="우리아이 케어 - 신생아 통합 돌봄 가이드" />
+  <meta property="og:description" content="주변 병의원 지도, 신생아 30대 증상 대처법, 예방접종·검진 D-Day, 돌봄 기록, 출산 후 행정 체크리스트를 한곳에서 확인하세요." />
+  <meta property="og:url" content="https://dasami12-code.github.io/our-baby-care/" />
+  <meta property="og:image" content="https://dasami12-code.github.io/our-baby-care/og-image.jpg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="우리아이 케어 - 신생아 통합 돌봄 가이드" />
+  <meta name="twitter:description" content="주변 병의원 지도, 신생아 30대 증상 대처법, 예방접종·검진 D-Day, 돌봄 기록, 출산 후 행정 체크리스트를 한곳에서 확인하세요." />
+  <meta name="twitter:image" content="https://dasami12-code.github.io/our-baby-care/og-image.jpg" />
+  <!-- 모바일 웹앱 메타태그 -->
+  <meta name="theme-color" content="#2563EB" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="우리아이 케어" />
+  <meta name="format-detection" content="telephone=no" />
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- FontAwesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <!-- Leaflet CSS & JS (OpenStreetMap) -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <!-- Google Fonts: Noto Sans KR & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    body {
+      font-family: 'Noto Sans KR', 'Inter', sans-serif;
+      background-color: #F4F7FB; /* 고대비 화이트/블루 톤 */
+      color: #0F172A;
+      -webkit-tap-highlight-color: transparent;
+    }
+    /* 지도 높이 및 둥근 모서리 */
+    #map {
+      height: 360px;
+      width: 100%;
+      z-index: 10;
+    }
+    @media (min-width: 768px) {
+      #map {
+        height: 440px;
+      }
+    }
+    /* 커스텀 스크롤바 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94A3B8;
+      border-radius: 9999px;
+    }
+    /* 커스텀 마커 핀 스타일 */
+    .custom-pin {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 50% 50% 50% 0;
+      transform: rotate(-45deg);
+      border: 2px solid #FFFFFF;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.25);
+    }
+    .custom-pin i {
+      transform: rotate(45deg);
+      color: #FFFFFF;
+    }
+    .pin-red {
+      background-color: #DC2626;
+    }
+    .pin-blue {
+      background-color: #2563EB;
+    }
+    .pin-night {
+      background-color: #B91C1C;
+      box-shadow: 0 0 0 3px rgba(250, 204, 21, 0.85), 0 4px 10px rgba(0,0,0,0.3);
+    }
+    /* 부드러운 페이드 애니메이션 */
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col pb-10">
+
+  <!-- 상단 헤더 -->
+  <header class="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-blue-100 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5 flex-shrink-0">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-blue-600 to-sky-500 flex items-center justify-center text-white shadow-sm">
+          <i class="fa-solid fa-baby text-xl"></i>
+        </div>
+        <div>
+          <h1 class="text-lg md:text-xl font-extrabold text-slate-900 tracking-tight leading-tight">우리아이 케어</h1>
+          <p class="text-xs text-blue-700 font-bold">신생아 통합 돌봄 가이드</p>
+        </div>
+      </div>
+
+      <!-- PC용 상단 탭 네비게이션 (5개 탭) -->
+      <nav class="hidden md:flex items-center gap-1 bg-slate-100 p-1 rounded-2xl">
+        <button onclick="switchTab('hospital')" id="nav-pc-hospital" class="px-3.5 py-2 rounded-xl text-sm font-bold transition-all bg-blue-600 text-white shadow-sm">
+          <i class="fa-solid fa-hospital mr-1"></i>병의원 지도
+        </button>
+        <button onclick="switchTab('symptom')" id="nav-pc-symptom" class="px-3.5 py-2 rounded-xl text-sm font-bold transition-all text-slate-700 hover:bg-white">
+          <i class="fa-solid fa-notes-medical mr-1"></i>30대 증상
+        </button>
+        <button onclick="switchTab('schedule')" id="nav-pc-schedule" class="px-3.5 py-2 rounded-xl text-sm font-bold transition-all text-slate-700 hover:bg-white">
+          <i class="fa-solid fa-calendar-check mr-1"></i>접종·검진
+        </button>
+        <button onclick="switchTab('care')" id="nav-pc-care" class="px-3.5 py-2 rounded-xl text-sm font-bold transition-all text-slate-700 hover:bg-white">
+          <i class="fa-solid fa-clock-rotate-left mr-1"></i>돌봄 기록
+        </button>
+        <button onclick="switchTab('admin')" id="nav-pc-admin" class="px-3.5 py-2 rounded-xl text-sm font-bold transition-all text-slate-700 hover:bg-white">
+          <i class="fa-solid fa-list-check mr-1"></i>행정 체크
+        </button>
+      </nav>
+
+      <!-- 공유하기 버튼 -->
+      <button onclick="shareApp()" id="share-btn" aria-label="우리아이 케어 공유하기" title="공유하기" class="flex-shrink-0 inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-2xl bg-blue-50 hover:bg-blue-100 active:scale-95 border border-blue-200 text-blue-700 text-sm font-bold shadow-sm transition-all">
+        <i class="fa-solid fa-share-nodes"></i><span>공유하기</span>
+      </button>
+    </div>
+
+    <!-- 모바일용 상단 탭 네비게이션 (5개 탭 - 헤더 하단 고정) -->
+    <nav class="md:hidden border-t border-slate-100 bg-white px-2 py-1.5">
+      <div class="grid grid-cols-5 gap-1">
+        <button onclick="switchTab('hospital')" id="nav-mob-hospital" class="flex flex-col items-center justify-center py-2 rounded-2xl text-blue-700 bg-blue-50 font-bold transition">
+          <i class="fa-solid fa-hospital text-base mb-0.5"></i>
+          <span class="text-[11px] leading-tight">병원지도</span>
+        </button>
+        <button onclick="switchTab('symptom')" id="nav-mob-symptom" class="flex flex-col items-center justify-center py-2 rounded-2xl text-slate-600 font-medium transition">
+          <i class="fa-solid fa-notes-medical text-base mb-0.5"></i>
+          <span class="text-[11px] leading-tight">30대증상</span>
+        </button>
+        <button onclick="switchTab('schedule')" id="nav-mob-schedule" class="flex flex-col items-center justify-center py-2 rounded-2xl text-slate-600 font-medium transition">
+          <i class="fa-solid fa-calendar-check text-base mb-0.5"></i>
+          <span class="text-[11px] leading-tight">접종검진</span>
+        </button>
+        <button onclick="switchTab('care')" id="nav-mob-care" class="flex flex-col items-center justify-center py-2 rounded-2xl text-slate-600 font-medium transition">
+          <i class="fa-solid fa-clock-rotate-left text-base mb-0.5"></i>
+          <span class="text-[11px] leading-tight">돌봄기록</span>
+        </button>
+        <button onclick="switchTab('admin')" id="nav-mob-admin" class="flex flex-col items-center justify-center py-2 rounded-2xl text-slate-600 font-medium transition">
+          <i class="fa-solid fa-list-check text-base mb-0.5"></i>
+          <span class="text-[11px] leading-tight">행정체크</span>
+        </button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- 다가오는 검진/접종 상단 알림 배너 -->
+  <div id="upcoming-banner" class="hidden max-w-5xl w-full mx-auto px-4 mt-3">
+    <div onclick="switchTab('schedule')" class="cursor-pointer bg-gradient-to-r from-amber-50 to-orange-50 border border-amber-200 rounded-2xl p-3.5 flex items-center justify-between shadow-sm hover:shadow transition">
+      <div class="flex items-center gap-3">
+        <span class="w-9 h-9 rounded-full bg-amber-100 text-amber-600 flex items-center justify-center flex-shrink-0">
+          <i class="fa-solid fa-bell text-base animate-bounce"></i>
+        </span>
+        <div>
+          <p class="text-xs font-bold text-amber-700">다가오는 검진·접종 알림</p>
+          <p id="upcoming-banner-text" class="text-sm font-bold text-gray-800"></p>
+        </div>
+      </div>
+      <i class="fa-solid fa-chevron-right text-amber-400"></i>
+    </div>
+  </div>
+
+  <!-- 메인 콘텐츠 영역 -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-4 md:py-6">
+
+    <!-- ==================== 탭 1: 주변 병의원 지도 및 목록 ==================== -->
+    <section id="tab-hospital" class="fade-in space-y-4">
+      <!-- 범례 및 필터 카드 -->
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-gray-100 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-gray-800 flex items-center gap-2">
+              <i class="fa-solid fa-location-dot text-rose-500"></i>
+              우리 동네 병의원 지도
+            </h2>
+            <p class="text-xs text-gray-500 mt-0.5">기본 위치: 수원시 권선구 인근 (내 위치 버튼으로 이동 가능)</p>
+            <p class="text-xs text-amber-700 mt-0.5"><i class="fa-solid fa-circle-info mr-1"></i>표시된 병의원 목록은 예시 데이터이며, 실제 방문 전 전화로 진료 여부를 확인해 주세요.</p>
+          </div>
+          <button onclick="moveToMyLocation()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 active:scale-95 text-white text-sm font-bold rounded-2xl shadow-sm transition">
+            <i class="fa-solid fa-crosshairs"></i>
+            내 위치로 이동
+          </button>
+        </div>
+
+        <!-- 색상 범례 -->
+        <div class="flex flex-wrap items-center gap-3 text-xs sm:text-sm bg-gray-50 p-3 rounded-2xl border border-gray-100">
+          <div class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-full bg-red-500 border-2 border-white shadow-sm inline-block"></span>
+            <span class="font-bold text-gray-800">빨간색: 소아과 · 소아청소년과 · 가정의학과 · 응급실</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-full bg-blue-600 border-2 border-white shadow-sm inline-block"></span>
+            <span class="font-bold text-gray-800">파란색: 일반 병의원 (이비인후과, 피부과 등)</span>
+          </div>
+          <div class="flex items-center gap-2">
+            <span class="w-4 h-4 rounded-full bg-red-700 ring-2 ring-amber-400 inline-block"></span>
+            <span class="font-bold text-gray-800">노란 테두리: 🌙 야간·휴일 진료 / 24시간 응급</span>
+          </div>
+        </div>
+
+        <!-- 필터 버튼 -->
+        <div class="flex gap-2 overflow-x-auto pb-1">
+          <button onclick="filterHospitals('all')" id="hfilter-all" class="px-4 py-2 rounded-xl text-sm font-bold bg-slate-900 text-white shadow-sm whitespace-nowrap transition">
+            전체 (<span id="count-all">0</span>)
+          </button>
+          <button onclick="filterHospitals('red')" id="hfilter-red" class="px-4 py-2 rounded-xl text-sm font-bold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 whitespace-nowrap transition">
+            🔴 소아/가정/응급 (<span id="count-red">0</span>)
+          </button>
+          <button onclick="filterHospitals('blue')" id="hfilter-blue" class="px-4 py-2 rounded-xl text-sm font-bold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 whitespace-nowrap transition">
+            🔵 일반 병의원 (<span id="count-blue">0</span>)
+          </button>
+          <button onclick="filterHospitals('night')" id="hfilter-night" class="px-4 py-2 rounded-xl text-sm font-bold bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 whitespace-nowrap transition">
+            🌙 야간·휴일 진료(달빛/응급) (<span id="count-night">0</span>)
+          </button>
+        </div>
+      </div>
+
+      <!-- 지도 영역 -->
+      <div class="bg-white rounded-3xl p-2 shadow-sm border border-gray-100 overflow-hidden">
+        <div id="map" class="rounded-2xl"></div>
+      </div>
+
+      <!-- 병원 목록 -->
+      <div class="space-y-2.5">
+        <h3 class="text-base font-extrabold text-gray-800 px-1 flex items-center gap-2">
+          <i class="fa-solid fa-list text-teal-600"></i>
+          주변 병의원 목록 <span class="text-xs font-normal text-gray-500">(카드를 누르면 지도에서 위치와 상세정보를 봅니다)</span>
+        </h3>
+        <div id="hospital-list" class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- JS로 렌더링 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 탭 2: 신생아 30대 이상증상 가이드 ==================== -->
+    <section id="tab-symptom" class="hidden fade-in space-y-4">
+      <div class="bg-white rounded-3xl p-4 shadow-sm border border-gray-100 space-y-3">
+        <div>
+          <h2 class="text-lg font-extrabold text-gray-800 flex items-center gap-2">
+            <i class="fa-solid fa-stethoscope text-emerald-500"></i>
+            신생아 자주 나타나는 이상증상 30가지
+          </h2>
+          <p class="text-xs text-gray-500 mt-0.5">증상을 누르면 응급처치, 부모님 행동 지침, 위험 신호를 볼 수 있습니다.</p>
+        </div>
+
+        <!-- 검색창 -->
+        <div class="relative">
+          <i class="fa-solid fa-magnifying-glass absolute left-4 top-1/2 -translate-y-1/2 text-gray-400"></i>
+          <input type="text" id="symptom-search" oninput="renderSymptoms()" placeholder="증상 이름 검색 (예: 발열, 황달, 구토, 기저귀)..." class="w-full pl-11 pr-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-sm font-medium focus:outline-none focus:ring-2 focus:ring-teal-400 focus:bg-white transition" />
+        </div>
+
+        <!-- 카테고리 필터 -->
+        <div class="flex gap-2 overflow-x-auto pb-1">
+          <button onclick="filterSymptoms('전체')" id="sfilter-전체" class="px-4 py-2 rounded-xl text-sm font-bold bg-teal-600 text-white whitespace-nowrap shadow-sm">전체 (30)</button>
+          <button onclick="filterSymptoms('응급/호흡')" id="sfilter-응급/호흡" class="px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 whitespace-nowrap">응급/호흡</button>
+          <button onclick="filterSymptoms('발열/소화')" id="sfilter-발열/소화" class="px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 whitespace-nowrap">발열/소화</button>
+          <button onclick="filterSymptoms('피부/외형')" id="sfilter-피부/외형" class="px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 whitespace-nowrap">피부/외형</button>
+          <button onclick="filterSymptoms('기타')" id="sfilter-기타" class="px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 whitespace-nowrap">기타</button>
+        </div>
+
+        <!-- 위급도 안내 -->
+        <div class="flex flex-wrap gap-2 text-xs pt-1">
+          <span class="px-2.5 py-1 rounded-full bg-red-50 text-red-700 font-bold border border-red-200">🚨 즉시 응급실</span>
+          <span class="px-2.5 py-1 rounded-full bg-amber-50 text-amber-700 font-bold border border-amber-200">⚠️ 소아과 진료 권장</span>
+          <span class="px-2.5 py-1 rounded-full bg-emerald-50 text-emerald-700 font-bold border border-emerald-200">🏠 가정 내 경과 관찰</span>
+        </div>
+      </div>
+
+      <!-- 증상 카드 그리드 -->
+      <div id="symptom-list" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        <!-- JS로 렌더링 -->
+      </div>
+    </section>
+
+    <!-- ==================== 탭 3: 건강검진 & 예방접종 알림 ==================== -->
+    <section id="tab-schedule" class="hidden fade-in space-y-4">
+      <!-- 아기 정보 및 알림 설정 -->
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-gray-100 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-lg font-extrabold text-gray-800 flex items-center gap-2">
+              <i class="fa-solid fa-syringe text-sky-500"></i>
+              예방접종 · 건강검진 일정 관리
+            </h2>
+            <p class="text-xs text-gray-500 mt-0.5">질병관리청 국가예방접종 및 영유아 건강검진 기준</p>
+          </div>
+          <!-- 알림 켜기 토글 -->
+          <label class="inline-flex items-center gap-2.5 cursor-pointer bg-gray-50 px-3.5 py-2 rounded-2xl border border-gray-200 self-start">
+            <span class="text-sm font-bold text-gray-700">알림 켜기</span>
+            <input type="checkbox" id="notif-toggle" onchange="toggleNotification()" class="sr-only peer" />
+            <div class="w-11 h-6 bg-gray-300 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:bg-teal-500 relative"></div>
+          </label>
+        </div>
+
+        <!-- 생년월일 입력 -->
+        <div class="bg-sky-50/70 border border-sky-100 rounded-2xl p-4 flex flex-col sm:flex-row sm:items-end gap-3">
+          <div class="flex-1">
+            <label for="baby-birth" class="block text-sm font-bold text-sky-900 mb-1.5">
+              <i class="fa-solid fa-cake-candles mr-1"></i>우리 아기 생년월일 (출생 예정일)
+            </label>
+            <input type="date" id="baby-birth" class="w-full px-4 py-2.5 bg-white border border-sky-200 rounded-xl text-base font-bold text-gray-800 focus:outline-none focus:ring-2 focus:ring-sky-400" />
+          </div>
+          <button onclick="saveBabyBirth()" class="px-5 py-2.5 bg-sky-600 hover:bg-sky-700 active:scale-95 text-white font-bold rounded-xl shadow-sm transition whitespace-nowrap">
+            일정 계산 및 저장
+          </button>
+        </div>
+
+        <!-- 전체 진행률 게이지 바 -->
+        <div class="space-y-1.5 pt-1">
+          <div class="flex items-center justify-between text-sm font-bold">
+            <span class="text-gray-700">전체 완료 진행률</span>
+            <span id="progress-text" class="text-teal-700">0 / 0 완료 (0%)</span>
+          </div>
+          <div class="w-full h-3.5 bg-gray-100 rounded-full overflow-hidden">
+            <div id="progress-bar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 영유아 건강검진 목록 -->
+      <div class="space-y-2.5">
+        <h3 class="text-base font-extrabold text-gray-800 px-1 flex items-center gap-2">
+          <i class="fa-solid fa-heart-pulse text-rose-500"></i>
+          영유아 건강검진 (1~3차)
+        </h3>
+        <div id="checkup-list" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- 국가예방접종 목록 -->
+      <div class="space-y-2.5 pt-2">
+        <h3 class="text-base font-extrabold text-gray-800 px-1 flex items-center gap-2">
+          <i class="fa-solid fa-shield-virus text-teal-600"></i>
+          국가필수 예방접종
+        </h3>
+        <div id="vaccine-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 탭 4: 돌봄 기록 (신규) ==================== -->
+    <section id="tab-care" class="hidden fade-in space-y-4">
+      <!-- 오늘의 요약 대시보드 카드 -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-blue-100 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-heart-pulse text-blue-600"></i>
+              오늘의 돌봄 기록
+            </h2>
+            <p id="care-today-date" class="text-xs font-bold text-blue-700 mt-0.5"></p>
+          </div>
+          <div id="next-feed-badge" class="bg-blue-50 border border-blue-200 rounded-2xl px-3.5 py-2 text-xs sm:text-sm font-bold text-blue-900">
+            <i class="fa-regular fa-clock mr-1"></i>첫 수유를 기록하면 다음 권장 시간을 알려드립니다.
+          </div>
+        </div>
+
+        <!-- 4대 요약 카드 -->
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+          <div class="bg-sky-50 border border-sky-200 rounded-2xl p-3.5 text-center">
+            <p class="text-xs font-bold text-sky-800">오늘 수유</p>
+            <p id="sum-feed" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">0회 / 0ml</p>
+          </div>
+          <div class="bg-amber-50 border border-amber-200 rounded-2xl p-3.5 text-center">
+            <p class="text-xs font-bold text-amber-800">소변 기저귀</p>
+            <p id="sum-pee" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">0회</p>
+          </div>
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 text-center">
+            <p class="text-xs font-bold text-emerald-800">대변 기저귀</p>
+            <p id="sum-poop" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">0회</p>
+          </div>
+          <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3.5 text-center">
+            <p class="text-xs font-bold text-rose-800">최근 체온</p>
+            <p id="sum-temp" class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">-</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- 원터치 빠른 기록 영역 -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- ① 모유/분유 수유 기록 -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-blue-100 space-y-3">
+          <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-bottle-droplet text-blue-600"></i>모유 / 분유 수유
+          </h3>
+          <div class="grid grid-cols-3 gap-2">
+            <button type="button" onclick="selectFeedType('모유(좌)')" id="ft-모유(좌)" class="py-2.5 rounded-xl text-sm font-bold bg-blue-600 text-white border border-blue-600 transition">모유(좌)</button>
+            <button type="button" onclick="selectFeedType('모유(우)')" id="ft-모유(우)" class="py-2.5 rounded-xl text-sm font-bold bg-slate-50 text-slate-700 border border-slate-200 transition">모유(우)</button>
+            <button type="button" onclick="selectFeedType('분유')" id="ft-분유" class="py-2.5 rounded-xl text-sm font-bold bg-slate-50 text-slate-700 border border-slate-200 transition">분유</button>
+          </div>
+          <div class="flex items-center gap-2">
+            <label for="feed-amount" class="text-sm font-bold text-slate-700 whitespace-nowrap">수유량(ml)</label>
+            <input type="number" id="feed-amount" value="80" min="0" max="400" step="10" class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-base font-extrabold text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+          </div>
+          <button onclick="addFeedLog()" class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white text-base font-extrabold rounded-2xl shadow-sm transition">
+            <i class="fa-solid fa-plus mr-1.5"></i>수유 즉시 기록
+          </button>
+        </div>
+
+        <!-- ② 소변 & 대변 기저귀 -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-blue-100 space-y-3 flex flex-col justify-between">
+          <div class="space-y-3">
+            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-baby text-amber-500"></i>기저귀 기록 (소변 / 대변)
+            </h3>
+            <button onclick="addPeeLog()" class="w-full py-3.5 bg-amber-400 hover:bg-amber-500 active:scale-[0.98] text-slate-950 text-base font-extrabold rounded-2xl shadow-sm transition">
+              <i class="fa-solid fa-droplet mr-1.5"></i>소변 기저귀 즉시 기록
+            </button>
+          </div>
+          <div class="space-y-2 pt-2 border-t border-slate-100">
+            <p class="text-xs font-bold text-slate-600">대변 상태 선택 후 즉시 기록</p>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="addPoopLog('황금변')" class="py-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-900 border border-emerald-200 rounded-xl text-sm font-bold transition">황금변</button>
+              <button onclick="addPoopLog('녹변')" class="py-2.5 bg-lime-50 hover:bg-lime-100 text-lime-900 border border-lime-200 rounded-xl text-sm font-bold transition">녹변</button>
+              <button onclick="addPoopLog('묽은변')" class="py-2.5 bg-amber-50 hover:bg-amber-100 text-amber-900 border border-amber-200 rounded-xl text-sm font-bold transition">묽은변</button>
+              <button onclick="addPoopLog('혈변/점액변 주의')" class="py-2.5 bg-red-50 hover:bg-red-100 text-red-700 border border-red-300 rounded-xl text-sm font-bold transition">🚨 혈변/점액변</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ③ 체온 측정 기록 -->
+        <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-blue-100 space-y-3 md:col-span-2">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+              <i class="fa-solid fa-temperature-half text-rose-500"></i>체온 측정 기록
+            </h3>
+            <span class="text-xs font-bold text-slate-500">37.5℃ 이상 미열 주의 · 38.0℃ 이상 즉시 진료/응급실</span>
+          </div>
+          <div class="flex flex-col sm:flex-row gap-2.5">
+            <input type="number" id="temp-input" value="36.8" min="34.0" max="42.0" step="0.1" class="sm:w-44 px-4 py-3 bg-slate-50 border border-slate-300 rounded-2xl text-lg font-extrabold text-slate-900 text-center focus:outline-none focus:ring-2 focus:ring-rose-400" />
+            <button onclick="addTempLog()" class="flex-1 py-3 bg-rose-600 hover:bg-rose-700 active:scale-[0.98] text-white text-base font-extrabold rounded-2xl shadow-sm transition">
+              <i class="fa-solid fa-plus mr-1.5"></i>체온 기록하기 (℃)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 오늘의 타임라인 기록 목록 -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 shadow-sm border border-blue-100 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-list-ul text-blue-600"></i>오늘의 타임라인
+          </h3>
+          <button onclick="clearTodayCareLogs()" class="text-xs font-bold text-slate-500 hover:text-red-600 transition">오늘 기록 전체 비우기</button>
+        </div>
+        <div id="care-timeline" class="space-y-2">
+          <!-- JS 렌더링 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 탭 5: 출산 후 행정·복지 체크리스트 (신규) ==================== -->
+    <section id="tab-admin" class="hidden fade-in space-y-4">
+      <div class="bg-white rounded-3xl p-5 shadow-sm border border-blue-100 space-y-4">
+        <div>
+          <h2 class="text-lg font-extrabold text-slate-900 flex items-center gap-2">
+            <i class="fa-solid fa-file-circle-check text-blue-600"></i>
+            출산 직후 행정 · 복지 체크리스트
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">기한을 놓치기 쉬운 필수 행정 절차와 정부 지원금을 하나씩 체크하세요. (자동 저장)</p>
+        </div>
+
+        <!-- 전체 진행률 게이지 바 -->
+        <div class="space-y-1.5 pt-1">
+          <div class="flex items-center justify-between text-sm font-extrabold">
+            <span class="text-slate-800">행정·복지 신청 진행률</span>
+            <span id="admin-progress-text" class="text-blue-700">0 / 5 완료 (0%)</span>
+          </div>
+          <div class="w-full h-4 bg-slate-100 rounded-full overflow-hidden">
+            <div id="admin-progress-bar" class="h-full bg-gradient-to-r from-blue-600 to-sky-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 체크리스트 카드 목록 -->
+      <div id="admin-checklist" class="space-y-3">
+        <!-- JS 렌더링 -->
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 증상 상세 모달 -->
+  <div id="symptom-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4" onclick="closeModalOnBackdrop(event, 'symptom-modal')">
+    <div class="bg-white w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl max-h-[90vh] overflow-y-auto shadow-2xl p-5 sm:p-6 space-y-4 fade-in">
+      <div class="flex items-start justify-between gap-3 border-b border-gray-100 pb-3">
+        <div>
+          <div id="modal-badge" class="inline-block mb-1.5"></div>
+          <h3 id="modal-title" class="text-xl font-extrabold text-gray-900"></h3>
+          <p id="modal-category" class="text-xs font-medium text-gray-500 mt-0.5"></p>
+        </div>
+        <button onclick="closeSymptomModal()" class="w-9 h-9 rounded-full bg-gray-100 hover:bg-gray-200 flex items-center justify-center text-gray-600 flex-shrink-0">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- ① 증상 특징 -->
+      <div class="bg-gray-50 rounded-2xl p-4 space-y-1.5">
+        <h4 class="text-sm font-extrabold text-gray-800 flex items-center gap-1.5">
+          <i class="fa-solid fa-circle-info text-sky-500"></i>증상 특징
+        </h4>
+        <p id="modal-feature" class="text-sm text-gray-700 leading-relaxed"></p>
+      </div>
+
+      <!-- ② 응급처치 및 부모의 행동 지침 -->
+      <div class="bg-emerald-50/70 border border-emerald-100 rounded-2xl p-4 space-y-2">
+        <h4 class="text-sm font-extrabold text-emerald-900 flex items-center gap-1.5">
+          <i class="fa-solid fa-hand-holding-heart text-emerald-600"></i>응급처치 및 부모 행동 지침
+        </h4>
+        <ol id="modal-steps" class="list-decimal list-inside space-y-1.5 text-sm text-gray-800 leading-relaxed"></ol>
+      </div>
+
+      <!-- ③ 꼭 병원에 가야 하는 위험 신호 -->
+      <div class="bg-red-50 border border-red-200 rounded-2xl p-4 space-y-1.5">
+        <h4 class="text-sm font-extrabold text-red-700 flex items-center gap-1.5">
+          <i class="fa-solid fa-triangle-exclamation"></i>병원에 꼭 가야 하는 위험 신호
+        </h4>
+        <p id="modal-redflag" class="text-sm text-red-900 font-medium leading-relaxed"></p>
+      </div>
+
+      <div class="flex gap-2 pt-2">
+        <button onclick="closeSymptomModal(); switchTab('hospital'); filterHospitals('red');" class="flex-1 py-3 bg-red-500 hover:bg-red-600 text-white font-bold rounded-2xl text-sm transition shadow-sm">
+          <i class="fa-solid fa-hospital mr-1.5"></i>가까운 소아과·응급실 찾기
+        </button>
+        <button onclick="closeSymptomModal()" class="px-5 py-3 bg-gray-100 hover:bg-gray-200 text-gray-700 font-bold rounded-2xl text-sm transition">
+          닫기
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 토스트 알림 (alert 대체) -->
+  <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-gray-900/90 text-white px-5 py-2.5 rounded-2xl text-sm font-bold shadow-lg transition max-w-[90vw] text-center leading-snug"></div>
+
+  <script>
+    // =========================================================================
+    // 1. 데이터 정의: 수원시 권선구 인근 병의원 예시 데이터 (빨간색 8곳, 파란색 6곳)
+    // =========================================================================
+    const hospitalsData = [
+      // 빨간색 마커: 소아과, 소아청소년과, 가정의학과, 응급실
+      {
+        id: 1, type: 'red', name: '권선아이사랑 소아청소년과의원',
+        dept: '소아청소년과', emergency: false, isNightHoliday: false,
+        operatingInfo: '평일 09:00~18:30 / 토 09:00~13:00',
+        address: '경기도 수원시 권선구 권선로 720', phone: '031-222-1001',
+        hours: '평일 09:00~18:30 / 토 09:00~13:00',
+        lat: 37.2568, lng: 127.0225
+      },
+      {
+        id: 2, type: 'red', name: '수원중앙병원 응급의료센터',
+        dept: '응급실 / 소아청소년과 / 내과', emergency: true, isNightHoliday: true,
+        operatingInfo: '24시간 응급실 운영 (연중무휴)',
+        address: '경기도 수원시 권선구 세류로 45', phone: '031-234-9119',
+        hours: '응급실 24시간 연중무휴',
+        lat: 37.2512, lng: 127.0158
+      },
+      {
+        id: 3, type: 'red', name: '곡반정 튼튼소아청소년과',
+        dept: '소아청소년과', emergency: false, isNightHoliday: false,
+        operatingInfo: '평일 08:30~19:00 / 토 09:00~13:00',
+        address: '경기도 수원시 권선구 곡선로 55', phone: '031-223-2002',
+        hours: '평일 08:30~19:00 / 주말 09:00~13:00',
+        lat: 37.2465, lng: 127.0289
+      },
+      {
+        id: 4, type: 'red', name: '금곡 우리가정의학과의원',
+        dept: '가정의학과 / 소아진료', emergency: false, isNightHoliday: false,
+        operatingInfo: '평일 09:00~18:00 / 토 09:00~13:00',
+        address: '경기도 수원시 권선구 금곡로 197', phone: '031-291-3003',
+        hours: '평일 09:00~18:00 / 토 09:00~13:00',
+        lat: 37.2695, lng: 126.9565
+      },
+      {
+        id: 5, type: 'red', name: '호매실 서울아동병원',
+        dept: '소아청소년과 / 야간진료', emergency: true, isNightHoliday: true,
+        operatingInfo: '평일 21시까지 야간진료 / 주말·공휴일 진료',
+        address: '경기도 수원시 권선구 호매실로 104', phone: '031-295-4004',
+        hours: '평일 08:30~21:00 / 휴일 09:00~18:00',
+        lat: 37.2610, lng: 126.9680
+      },
+      {
+        id: 6, type: 'red', name: '탑동 햇살가정의학과의원',
+        dept: '가정의학과', emergency: false, isNightHoliday: false,
+        operatingInfo: '평일 09:00~18:30 / 토 09:00~13:00',
+        address: '경기도 수원시 권선구 서둔로 28', phone: '031-292-5005',
+        hours: '평일 09:00~18:30 / 토 09:00~13:00',
+        lat: 37.2672, lng: 126.9882
+      },
+      {
+        id: 7, type: 'red', name: '권선동 온가족소아과',
+        dept: '소아청소년과', emergency: false, isNightHoliday: false,
+        operatingInfo: '평일 09:00~18:00 / 토 09:00~13:00',
+        address: '경기도 수원시 권선구 동수원로 242', phone: '031-235-6006',
+        hours: '평일 09:00~18:00 / 토 09:00~13:00',
+        lat: 37.2588, lng: 127.0320
+      },
+      {
+        id: 8, type: 'red', name: '수원권선 달빛어린이병원',
+        dept: '소아청소년과 / 야간·휴일 응급', emergency: true, isNightHoliday: true,
+        operatingInfo: '평일 23시까지 / 주말·공휴일 21시까지 진료',
+        address: '경기도 수원시 권선구 경수대로 315', phone: '031-225-7007',
+        hours: '평일 09:00~23:00 / 주말·공휴일 09:00~21:00',
+        lat: 37.2535, lng: 127.0242
+      },
+      // 파란색 마커: 그 밖의 일반 병의원
+      {
+        id: 9, type: 'blue', name: '권선 숨편한 이비인후과',
+        dept: '이비인후과', emergency: false, isNightHoliday: false,
+        operatingInfo: '평일 09:00~18:30 / 토 09:00~13:00',
+        address: '경기도 수원시 권선구 권선로 708', phone: '031-221-8001',
+        hours: '평일 09:00~18:30 / 토 09:00~13:00',
+        lat: 37.2552, lng: 127.0190
+      },
+      {
+        id: 10, type: 'blue', name: '고운결 피부과의원',
+        dept: '피부과', emergency: false, isNightHoliday: false,
+        operatingInfo: '평일 09:30~19:00 / 토 09:30~14:00',
+        address: '경기도 수원시 권선구 효원로 212', phone: '031-232-8002',
+        hours: '평일 09:30~19:00 / 토 09:30~14:00',
+        lat: 37.2602, lng: 127.0265
+      },
+      {
+        id: 11, type: 'blue', name: '바른마디 정형외과',
+        dept: '정형외과 / 재활의학과', emergency: false, isNightHoliday: false,
+        operatingInfo: '평일 09:00~18:00 / 토 09:00~13:00',
+        address: '경기도 수원시 권선구 세권로 135', phone: '031-238-8003',
+        hours: '평일 09:00~18:00 / 토 09:00~13:00',
+        lat: 37.2498, lng: 127.0220
+      },
+      {
+        id: 12, type: 'blue', name: '수원행복 산부인과의원',
+        dept: '산부인과', emergency: false, isNightHoliday: false,
+        operatingInfo: '평일 09:00~18:00 / 토 09:00~13:00',
+        address: '경기도 수원시 권선구 경수대로 340', phone: '031-224-8004',
+        hours: '평일 09:00~18:00 / 토 09:00~13:00',
+        lat: 37.2630, lng: 127.0185
+      },
+      {
+        id: 13, type: 'blue', name: '튼튼속 내과의원',
+        dept: '내과 / 건강검진', emergency: false, isNightHoliday: false,
+        operatingInfo: '평일 08:30~18:00 / 토 08:30~13:00',
+        address: '경기도 수원시 권선구 덕영대로 1190', phone: '031-236-8005',
+        hours: '평일 08:30~18:00 / 토 08:30~13:00',
+        lat: 37.2528, lng: 127.0098
+      },
+      {
+        id: 14, type: 'blue', name: '밝은눈 안과의원',
+        dept: '안과', emergency: false, isNightHoliday: false,
+        operatingInfo: '평일 09:00~18:00 / 토 09:00~13:00',
+        address: '경기도 수원시 권선구 곡반정로 120', phone: '031-227-8006',
+        hours: '평일 09:00~18:00 / 토 09:00~13:00',
+        lat: 37.2448, lng: 127.0255
+      }
+    ];
+
+    // =========================================================================
+    // 2. 데이터 정의: 신생아 이상증상 30가지
+    // =========================================================================
+    const symptomsData = [
+      { id: 1, name: '발열', category: '발열/소화', urgency: 'emergency', icon: 'fa-temperature-high',
+        feature: '신생아의 체온이 38.0℃ 이상(항문/귀 측정 기준) 올라가는 상태입니다. 생후 100일 미만은 발열 자체가 심각한 감염의 신호일 수 있습니다.',
+        steps: ['옷을 얇게 입히고 실내 온도를 22~24℃로 시원하게 유지합니다.', '미지근한 물(30℃ 내외)에 적신 수건으로 몸을 부드럽게 닦아줍니다.', '수분을 보충하기 위해 수유를 소량씩 자주 시도합니다.', '임의로 해열제를 먹이지 말고 즉시 병원으로 이동합니다.'],
+        redFlag: '생후 100일 미만 아기가 38℃ 이상 열이 날 때, 열과 함께 처짐·수유 거부·발진·호흡곤란이 동반될 때 즉시 응급실로 가세요.' },
+      { id: 2, name: '황달', category: '피부/외형', urgency: 'warning', icon: 'fa-sun',
+        feature: '혈중 빌리루빈 수치가 높아져 눈 흰자위와 얼굴, 가슴 피부가 노랗게 변하는 증상입니다. 생리적 황달은 보통 생후 2~3일경 나타나 1~2주 내 호전됩니다.',
+        steps: ['자연광(창가 햇빛이 드는 밝은 곳)에서 피부와 눈 색깔을 매일 확인합니다.', '수유를 하루 8~12회 충분히 하여 대소변으로 빌리루빈 배출을 돕습니다.', '황달이 얼굴에서 배·다리 쪽으로 내려오는지 범위를 기록합니다.'],
+        redFlag: '생후 24시간 이내에 황달이 시작되거나, 2주 이상 지속될 때, 회색빛 대변을 보거나 아기가 잘 안 먹고 축 처질 때 즉시 진료가 필요합니다.' },
+      { id: 3, name: '구토/게워냄', category: '발열/소화', urgency: 'observe', icon: 'fa-droplet',
+        feature: '수유 후 입가로 우유가 흘러나오는 게워냄은 신생아에게 흔하지만, 멀리 뿜어내는 분수 토는 주의가 필요합니다.',
+        steps: ['수유 후 최소 15~20분간 세워 안고 등을 가볍게 두드려 트림을 시킵니다.', '토한 직후에는 기도가 막히지 않도록 고개를 옆으로 돌려 눕힙니다.', '수유 양을 한 번에 많이 주지 말고 조금씩 나누어 먹입니다.'],
+        redFlag: '초록색(담즙)이나 피가 섞인 토를 할 때, 분수처럼 뿜어내는 구토가 반복될 때, 소변량이 급격히 줄 때 즉시 병원에 가세요.' },
+      { id: 4, name: '설사', category: '발열/소화', urgency: 'warning', icon: 'fa-poop',
+        feature: '평소보다 묽은 물변을 하루에 여러 번 보거나 시큼하고 악취가 나는 변을 보는 증상입니다.',
+        steps: ['탈수를 막기 위해 모유나 분유를 평소처럼(또는 조금씩 자주) 먹입니다.', '배변 후에는 물로 깨끗이 씻기고 잘 말려 기저귀 발진을 예방합니다.', '기저귀에 묻은 변 사진을 찍어 소아과 진료 시 보여줍니다.'],
+        redFlag: '변에 피나 점액이 섞여 나올 때, 하루 6회 이상 물설사를 하며 입술이 마르고 눈물이 안 날 때(탈수) 즉시 병원에 가세요.' },
+      { id: 5, name: '변비', category: '발열/소화', urgency: 'observe', icon: 'fa-circle-pause',
+        feature: '대변을 며칠간 보지 못하거나, 딱딱한 변을 보며 얼굴이 빨개질 정도로 힘들어하는 상태입니다.',
+        steps: ['배꼽 주변을 시계 방향으로 부드럽게 마사지해 장 운동을 돕습니다.', '다리를 자전거 타듯이 천천히 움직여 줍니다.', '분유 수유 시 물의 양과 분유 농도가 정확한지 다시 확인합니다.'],
+        redFlag: '변을 볼 때마다 피가 묻어 나오거나, 배가 딱딱하게 부풀고 구토가 동반될 때, 5일 이상 변을 못 보고 보챌 때 병원을 방문하세요.' },
+      { id: 6, name: '기저귀 발진', category: '피부/외형', urgency: 'observe', icon: 'fa-baby',
+        feature: '기저귀가 닿는 엉덩이·사타구니 피부가 붉어지고 따가워하며 오돌토돌한 발진이 올라오는 증상입니다.',
+        steps: ['기저귀를 자주 갈아주고, 물티슈 대신 미온수로 씻긴 뒤 완전히 말려줍니다.', '하루 몇 차례 기저귀를 벗겨 통풍(공기 목욕)을 시켜줍니다.', '소아과에서 권장하는 징크옥사이드 성분 발진 연고를 얇게 바릅니다.'],
+        redFlag: '발진 부위에 진물이나 고름이 생길 때, 붉은 반점이 퍼지며 수포가 잡히거나 3일 이상 호전되지 않을 때 진료가 필요합니다.' },
+      { id: 7, name: '태열/아토피', category: '피부/외형', urgency: 'observe', icon: 'fa-allergies',
+        feature: '생후 1~2개월경 양 볼이나 이마에 붉은 좁쌀 모양 발진이 오르며 가려워하는 증상입니다.',
+        steps: ['실내 온도는 20~22℃, 습도는 50~60%로 시원하고 촉촉하게 유지합니다.', '미지근한 물로 가볍게 씻긴 뒤 3분 이내에 순한 보습제를 충분히 발라줍니다.', '아기 손톱을 짧게 깎아 피부를 긁어 상처 내지 않도록 합니다.'],
+        redFlag: '피부가 갈라지고 진물이 나거나 밤에 잠을 못 잘 정도로 심하게 가려워할 때 소아과 상담이 필요합니다.' },
+      { id: 8, name: '배앓이(영아산통)', category: '발열/소화', urgency: 'observe', icon: 'fa-face-sad-cry',
+        feature: '주로 저녁이나 새벽 시간에 다리를 배 쪽으로 끌어당기며 1~3시간씩 자지러지게 우는 현상입니다.',
+        steps: ['아기를 따뜻하게 안아 흔들어주거나 배를 시계 방향으로 부드럽게 쓸어줍니다.', '젖병을 사용할 때는 공기가 덜 들어가는 배앓이 방지 젖병을 사용해 봅니다.', '백색소음(드라이기 소리, 빗소리 등)을 들려주어 안정을 돕습니다.'],
+        redFlag: '우는 중간에 축 처지거나, 젤리 같은 혈변·구토·발열이 동반되면 장중첩증 등 응급질환일 수 있어 즉시 응급실로 가세요.' },
+      { id: 9, name: '코막힘', category: '응급/호흡', urgency: 'observe', icon: 'fa-head-side-mask',
+        feature: '신생아는 코로만 숨을 쉬기 때문에 콧속이 좁거나 코딱지가 생기면 킁킁거리고 수유를 힘들어합니다.',
+        steps: ['실내 습도를 50~60%로 유지해 콧속이 건조하지 않게 합니다.', '생리식염수를 콧속에 1~2방울 떨어뜨려 코딱지를 불린 후 부드럽게 빼줍니다.', '수유 전 코막힘을 먼저 해결해 주면 편하게 먹을 수 있습니다.'],
+        redFlag: '코를 벌렁거리며 숨쉬기 힘들어하거나, 갈비뼈 아래가 쑥쑥 들어갈 정도로 호흡이 거칠 때 즉시 병원에 가세요.' },
+      { id: 10, name: '기침', category: '응급/호흡', urgency: 'warning', icon: 'fa-lungs-virus',
+        feature: '신생아에게 반복되는 기침은 모세기관지염, 감기, RSV 감염 등의 초기 신호일 수 있습니다.',
+        steps: ['실내 공기를 쾌적하고 촉촉하게 유지하고, 수분을 충분히 공급합니다.', '아기 주변에서 담배 연기나 강한 향수·먼지를 철저히 차단합니다.', '기침할 때의 소리(컹컹거리는지, 가래 끓는지)를 휴대폰으로 녹음해 둡니다.'],
+        redFlag: '100일 미만 아기가 잦은 기침을 할 때, 발열이 동반되거나 기침 후 토하고 숨을 헐떡일 때 즉시 진료받으세요.' },
+      { id: 11, name: '호흡곤란/쌕쌕거림', category: '응급/호흡', urgency: 'emergency', icon: 'fa-lungs',
+        feature: '숨을 쉴 때 쌕쌕거리는 소리(천명)가 나거나 분당 60회 이상 빠르게 숨을 쉬는 위급한 상태입니다.',
+        steps: ['아기의 옷을 느슨하게 풀어 가슴과 목 주변을 편안하게 해줍니다.', '입안에 이물질이나 구토물이 없는지 확인합니다.', '지체하지 말고 119에 연락하거나 가장 가까운 응급실로 즉시 이동합니다.'],
+        redFlag: '숨 쉴 때 갈비뼈 사이와 쇄골 위가 쑥 들어가거나, 입술이 파래지고 10초 이상 숨을 멈추면 초응급 상황입니다.' },
+      { id: 12, name: '눈곱/눈물', category: '기타', urgency: 'observe', icon: 'fa-eye',
+        feature: '눈물이 고이거나 노란 눈곱이 자주 끼는 증상으로, 신생아 비루관(눈물길) 폐쇄나 결막염일 수 있습니다.',
+        steps: ['손을 깨끗이 씻은 뒤 생리식염수를 적신 멸균 거즈로 눈 안쪽에서 바깥쪽으로 닦아줍니다.', '양쪽 눈은 반드시 다른 거즈를 사용해 감염이 옮지 않게 합니다.', '소아과 안내에 따라 눈 안쪽(콧등 옆)을 부드럽게 마사지합니다.'],
+        redFlag: '눈이 심하게 붓고 충혈되거나, 노란 고름 같은 눈곱이 계속 나오면 즉시 소아과나 안과 진료를 받으세요.' },
+      { id: 13, name: '배꼽 염증/진물', category: '피부/외형', urgency: 'warning', icon: 'fa-bandage',
+        feature: '배꼽이 떨어진 뒤에도 진물이 계속 나거나 배꼽 주변이 붉게 붓고 악취가 나는 증상입니다.',
+        steps: ['기저귀 윗부분을 접어 배꼽에 닿지 않게 하고 통풍을 잘 시켜줍니다.', '목욕 후에는 배꼽 주변 물기를 면봉이나 거즈로 톡톡 두드려 완전히 말립니다.', '임의로 연고나 파우더를 바르지 말고 병원에서 확인받습니다.'],
+        redFlag: '배꼽 주변 피부가 붉게 퍼지거나 만졌을 때 뜨겁고 아기가 울며 열이 날 때 즉시 병원에 가세요.' },
+      { id: 14, name: '경련/경기', category: '응급/호흡', urgency: 'emergency', icon: 'fa-bolt',
+        feature: '눈이 한쪽으로 돌아가거나 초점을 잃고, 온몸이 뻣뻣해지며 규칙적으로 떨리는 증상입니다.',
+        steps: ['아기를 평평하고 안전한 곳에 눕히고 구토물이 기도를 막지 않게 고개를 옆으로 돌립니다.', '경련하는 아기를 꽉 붙잡거나 입에 손가락·약·물을 절대 넣지 않습니다.', '휴대폰으로 경련 모습과 지속 시간을 기록하며 119에 신고합니다.'],
+        redFlag: '모든 신생아 경련은 즉시 응급실 진료가 필요합니다. 특히 5분 이상 지속되거나 청색증이 오면 매우 위급합니다.' },
+      { id: 15, name: '탈수 증상', category: '응급/호흡', urgency: 'emergency', icon: 'fa-glass-water-droplet',
+        feature: '수유량 감소, 구토, 설사 등으로 몸속 수분이 부족해진 위험한 상태입니다.',
+        steps: ['기저귀가 젖은 횟수를 체크합니다(신생아는 보통 하루 6회 이상 소변 기저귀 배출).', '아기가 의식이 또렷하다면 소량씩 자주 수유를 시도합니다.', '탈수가 의심되면 지체 없이 소아과나 응급실을 방문합니다.'],
+        redFlag: '8시간 이상 소변을 보지 않거나, 울어도 눈물이 없고 입술이 바짝 마르며 대천문(숨구멍)이 푹 꺼졌을 때 즉시 응급실로 가세요.' },
+      { id: 16, name: '수유 거부', category: '발열/소화', urgency: 'warning', icon: 'fa-bottle-droplet',
+        feature: '평소보다 먹는 양이 절반 이하로 줄거나 젖병/모유를 완강하게 거부하는 증상입니다.',
+        steps: ['아기의 체온을 측정해 열이 있는지 먼저 확인합니다.', '입안(아구창 등)이나 코막힘 때문에 빨기 힘들어하지 않는지 살핍니다.', '강제로 먹이지 말고 휴식을 취한 뒤 30분~1시간 후 다시 시도합니다.'],
+        redFlag: '반나절 이상 거의 먹지 못하고 축 처지거나, 소변량이 크게 줄고 열이 동반되면 즉시 병원에 가세요.' },
+      { id: 17, name: '심한 보챔/울음', category: '기타', urgency: 'warning', icon: 'fa-volume-high',
+        feature: '수유, 기저귀 교체, 안아주기 등 모든 방법으로도 달래지지 않고 평소와 다른 날카로운 울음을 지속하는 상태입니다.',
+        steps: ['옷을 벗겨 벌레 물림, 손가락/발가락에 머리카락이 감기지 않았는지(모발 지혈대) 확인합니다.', '체온을 재고 배가 딱딱하지 않은지 부드럽게 만져봅니다.', '조용하고 어두운 환경에서 아기를 가슴에 밀착해 안아줍니다.'],
+        redFlag: '평소와 다른 찢어지는 듯한 고음의 울음이 2시간 이상 멈추지 않거나, 구토·발열·처짐이 동반될 때 즉시 진료받으세요.' },
+      { id: 18, name: '처짐/무기력', category: '응급/호흡', urgency: 'emergency', icon: 'fa-bed',
+        feature: '아기가 평소와 달리 깨워도 잘 일어나지 않고, 팔다리에 힘이 없이 축 늘어지는 매우 위험한 신호입니다.',
+        steps: ['체온을 재서 고열이나 저체온이 있는지 즉시 확인합니다.', '이름을 부르거나 발바닥을 부드럽게 자극해 반응을 봅니다.', '반응이 약하거나 계속 잠만 자려 하면 즉시 응급실로 이동합니다.'],
+        redFlag: '눈을 맞추지 못하고 수유조차 못 할 정도로 축 처지면 패혈증·수막염 등 중증 질환 가능성이 있으므로 지체 없이 응급실에 가세요.' },
+      { id: 19, name: '피부 발진/두드러기', category: '피부/외형', urgency: 'warning', icon: 'fa-braille',
+        feature: '온몸이나 특정 부위에 붉은 반점, 부풀어 오른 팽진(두드러기)이 갑자기 올라오는 증상입니다.',
+        steps: ['최근 바꾼 로션, 세제, 엄마의 음식 등 원인이 될 만한 요소를 점검합니다.', '발진 부위를 긁지 않도록 하고 시원한 환경을 유지합니다.', '시간이 지나며 번지는지 확인하기 위해 스마트폰으로 사진을 남겨둡니다.'],
+        redFlag: '발진과 함께 입술·눈 주위가 붓거나, 쌕쌕거림·호흡곤란·발열이 동반되면 즉시 응급실로 가세요.' },
+      { id: 20, name: '청색증', category: '응급/호흡', urgency: 'emergency', icon: 'fa-heart-crack',
+        feature: '산소가 부족해져 입술, 혀, 손톱, 얼굴 피부가 푸르스름하거나 보랏빛으로 변하는 응급 증상입니다.',
+        steps: ['추워서 손발만 일시적으로 파란지, 입술과 혀(중심 청색증)가 파란지 즉시 구분합니다.', '입술이나 혀가 파랗다면 지체 없이 119에 신고하고 응급실로 향합니다.', '호흡이 없다면 안내에 따라 영아 심폐소생술을 준비합니다.'],
+        redFlag: '입술·혀·얼굴이 파래지는 것은 심장이나 호흡기 응급 상황입니다. 1분 1초가 중요하니 즉시 119를 부르세요.' },
+      { id: 21, name: '딸꾹질', category: '기타', urgency: 'observe', icon: 'fa-face-surprise',
+        feature: '신생아는 횡격막이 미성숙해 온도 변화나 수유 후 딸꾹질을 매우 자주 합니다. 대부분 자연스러운 현상입니다.',
+        steps: ['따뜻한 물에 적신 손수건을 발에 대주거나 양말을 신겨 체온을 따뜻하게 해줍니다.', '수유 중이라면 모유나 분유를 한두 모금 더 먹여봅니다.', '아기를 세워 안고 등을 부드럽게 쓸어줍니다.'],
+        redFlag: '특별히 위험하지 않지만, 딸꾹질이 1시간 이상 멈추지 않고 수유와 수면을 심하게 방해하면 소아과에 문의하세요.' },
+      { id: 22, name: '귀 만짐/중이염 의심', category: '기타', urgency: 'warning', icon: 'fa-ear-listen',
+        feature: '감기 기운이 있거나 평소보다 유난히 보채면서 한쪽 귀를 자주 비비고 잡아당기는 증상입니다.',
+        steps: ['체온을 확인하고 수유 시 아기의 머리를 살짝 높여 귀의 압력을 줄여줍니다.', '면봉으로 귀 안을 절대 파지 말고 겉에 묻은 이물질만 닦아줍니다.', '정확한 확인을 위해 소아과에서 고막 검사를 받습니다.'],
+        redFlag: '귀에서 노란 진물이나 피가 나오거나, 고열과 심한 보챔이 밤새 계속될 때 즉시 진료받으세요.' },
+      { id: 23, name: '아구창(입안 백태)', category: '발열/소화', urgency: 'warning', icon: 'fa-tooth',
+        feature: '입안 볼 안쪽이나 혀, 잇몸에 우유 찌꺼기 같은 하얀 막이 생겨 잘 닦이지 않는 곰팡이(칸디다) 감염입니다.',
+        steps: ['억지로 긁어내면 피가 나고 아기가 아파하므로 강제로 닦지 않습니다.', '젖병 꼭지와 공갈젖꼭지를 매일 철저히 열탕 소독합니다.', '소아과에서 처방받은 항진균제(니스타틴 등)를 정해진 기간 동안 발라줍니다.'],
+        redFlag: '통증 때문에 수유를 거부하거나 입안 백태가 점점 두껍고 넓게 퍼지면 소아과 진료가 필요합니다.' },
+      { id: 24, name: '혈변', category: '발열/소화', urgency: 'emergency', icon: 'fa-droplet-slash',
+        feature: '기저귀에 선홍색 피, 실피, 또는 검붉은 젤리 형태의 변이 묻어 나오는 증상입니다.',
+        steps: ['당황하지 말고 혈변이 묻은 기저귀를 그대로 챙기거나 선명한 사진을 찍어둡니다.', '아기의 배가 딱딱한지, 열이 나거나 처지는지 전신 상태를 확인합니다.', '혈변의 양과 빈도를 메모하여 소아과나 응급실에 갑니다.'],
+        redFlag: '피의 양이 많거나, 딸기잼/토마토케첩 같은 젤리 모양 혈변과 심한 울음·구토가 동반되면 즉시 응급실로 가세요.' },
+      { id: 25, name: '복부 팽만', category: '발열/소화', urgency: 'warning', icon: 'fa-circle',
+        feature: '수유 중 공기를 많이 삼켜 배가 빵빵해지기도 하지만, 장 폐색 등 이상 신호일 수도 있습니다.',
+        steps: ['수유 후 트림을 충분히 시켜주고, 배를 부드럽게 시계 방향으로 마사지해 줍니다.', '다리를 배 쪽으로 살짝 구부렸다 펴주는 체조로 가스 배출을 돕습니다.', '평소 배의 단단함과 비교해 봅니다.'],
+        redFlag: '배가 북처럼 딱딱하고 만지면 자지러지게 울 때, 구토와 함께 대변·방귀가 전혀 나오지 않을 때 즉시 응급실로 가세요.' },
+      { id: 26, name: '땀띠', category: '피부/외형', urgency: 'observe', icon: 'fa-temperature-arrow-up',
+        feature: '목 접히는 곳, 등, 이마 등 땀이 많이 차는 부위에 투명하거나 붉은 작은 물집이 무리 지어 생기는 증상입니다.',
+        steps: ['실내 온도를 시원하게 낮추고(22℃ 내외) 땀 흡수가 잘되는 얇은 면옷을 입힙니다.', '땀을 흘리면 즉시 미지근한 물로 씻기고 완전히 말려줍니다.', '오일이나 두꺼운 크림은 땀구멍을 막으므로 가볍고 산뜻한 수딩젤·로션을 사용합니다.'],
+        redFlag: '땀띠 부위를 긁어 고름이 잡히거나(농가진), 붉게 부어오르며 열이 나면 소아과 진료를 받으세요.' },
+      { id: 27, name: '사두증/사경', category: '피부/외형', urgency: 'observe', icon: 'fa-arrows-left-right',
+        feature: '한쪽으로만 고개를 돌려 자서 머리 모양이 비대칭이 되거나(사두증), 목 근육이 뭉쳐 고개가 기울어지는 증상(사경)입니다.',
+        steps: ['수유할 때나 재울 때 머리 방향을 좌우 번갈아 가며 바꿔줍니다.', '깨어 있을 때는 엎드려 놀기(터미타임)를 하루 몇 분씩 안전하게 연습합니다.', '아기가 잘 안 보는 방향에서 장난감이나 엄마 목소리로 시선을 유도합니다.'],
+        redFlag: '목 옆에 딱딱한 멍울이 만져지거나, 생후 2~3개월이 지나도 한쪽으로만 고개를 심하게 돌리면 소아과·재활의학과 진료를 받으세요.' },
+      { id: 28, name: '서혜부/배꼽 탈장', category: '피부/외형', urgency: 'warning', icon: 'fa-shield-halved',
+        feature: '울거나 배에 힘을 줄 때 배꼽이나 사타구니(서혜부)가 볼록하게 튀어나오는 증상입니다.',
+        steps: ['배꼽 탈장은 대부분 돌 전후로 자연히 좋아지므로 누르거나 동전을 붙이지 말고 관찰합니다.', '사타구니 부위가 볼록해졌다면 누웠을 때 부드럽게 들어가는지 확인합니다.', '진료 시 정확히 설명할 수 있도록 튀어나온 모습을 사진으로 찍어둡니다.'],
+        redFlag: '튀어나온 부위가 딱딱해져 들어가지 않고, 색이 검붉게 변하며 아기가 심하게 울고 구토하면 즉시 응급실로 가세요.' },
+      { id: 29, name: '비듬/지루성 피부염', category: '피부/외형', urgency: 'observe', icon: 'fa-snowflake',
+        feature: '두피나 눈썹 주변에 노란 기름진 딱지(신생아 쇠똥)나 하얀 비듬이 두껍게 앉는 흔한 증상입니다.',
+        steps: ['손톱으로 억지로 뜯어내면 2차 감염 위험이 있으므로 절대 뜯지 마세요.', '목욕 전 베이비 오일을 살짝 발라 10~15분 불린 뒤 순한 아기 샴푸로 살살 씻겨줍니다.', '목욕 후 부드러운 빗으로 살살 빗어 떨어진 각질만 제거합니다.'],
+        redFlag: '딱지 부위가 붉어지고 진물이나 악취가 나거나, 얼굴과 몸 전체로 심하게 번지면 소아과 처방을 받으세요.' },
+      { id: 30, name: '저체온증', category: '응급/호흡', urgency: 'emergency', icon: 'fa-temperature-low',
+        feature: '신생아의 체온이 36.5℃ 미만(특히 36.0℃ 이하)으로 떨어지는 위험한 상태입니다.',
+        steps: ['아기의 몸을 엄마의 맨살에 밀착시키는 캥거루 케어를 하고 따뜻한 담요로 감싸줍니다.', '젖은 기저귀나 옷이 있다면 즉시 마른 옷으로 갈아입힙니다.', '실내 온도를 24~26℃로 따뜻하게 올리고 15~30분 후 체온을 다시 측정합니다.'],
+        redFlag: '보온 후에도 체온이 36.0℃ 이하로 유지되거나, 아기가 축 처지고 수유를 거부하면 감염 신호일 수 있어 즉시 응급실로 가세요.' }
+    ];
+
+    // =========================================================================
+    // 3. 데이터 정의: 영유아 건강검진 및 국가예방접종 일정
+    // =========================================================================
+    const checkupsData = [
+      { id: 'c1', name: '영유아 건강검진 1차', periodText: '생후 14~35일', offsetDays: 21, desc: '신체계측, 발달평가, 수유 및 안전교육' },
+      { id: 'c2', name: '영유아 건강검진 2차', periodText: '생후 4~6개월', offsetDays: 150, desc: '성장·발달 선별, 이유식 및 수면 교육' },
+      { id: 'c3', name: '영유아 건강검진 3차', periodText: '생후 9~12개월', offsetDays: 300, desc: '대근육·소근육 발달, 치아 및 영양 교육' }
+    ];
+
+    const vaccinesData = [
+      { id: 'v1', name: 'B형간염 1차', periodText: '출생 직후', offsetDays: 0, desc: '출생 시 병원 접종' },
+      { id: 'v2', name: 'BCG (결핵)', periodText: '생후 4주 이내', offsetDays: 28, desc: '피내 또는 경피 접종' },
+      { id: 'v3', name: 'B형간염 2차', periodText: '생후 1개월', offsetDays: 30, desc: '1차 접종 1개월 후' },
+      { id: 'v4', name: 'DTaP 1차', periodText: '생후 2개월', offsetDays: 60, desc: '디프테리아·파상풍·백일해' },
+      { id: 'v5', name: '폴리오(IPV) 1차', periodText: '생후 2개월', offsetDays: 60, desc: '소아마비 예방' },
+      { id: 'v6', name: 'Hib 1차', periodText: '생후 2개월', offsetDays: 60, desc: 'b형 헤모필루스 인플루엔자' },
+      { id: 'v7', name: '폐렴구균 1차', periodText: '생후 2개월', offsetDays: 60, desc: '침습성 폐렴구균 감염 예방' },
+      { id: 'v8', name: '로타바이러스 1차', periodText: '생후 2개월', offsetDays: 60, desc: '경구(먹는) 백신' },
+      { id: 'v9', name: 'DTaP 2차', periodText: '생후 4개월', offsetDays: 120, desc: '기초 추가 접종' },
+      { id: 'v10', name: '폴리오(IPV) 2차', periodText: '생후 4개월', offsetDays: 120, desc: '기초 추가 접종' },
+      { id: 'v11', name: 'Hib 2차', periodText: '생후 4개월', offsetDays: 120, desc: '기초 추가 접종' },
+      { id: 'v12', name: '폐렴구균 2차', periodText: '생후 4개월', offsetDays: 120, desc: '기초 추가 접종' },
+      { id: 'v13', name: '로타바이러스 2차', periodText: '생후 4개월', offsetDays: 120, desc: '경구(먹는) 백신' },
+      { id: 'v14', name: 'B형간염 3차', periodText: '생후 6개월', offsetDays: 180, desc: 'B형간염 기초 완료' },
+      { id: 'v15', name: 'DTaP 3차', periodText: '생후 6개월', offsetDays: 180, desc: 'DTaP 기초 완료' },
+      { id: 'v16', name: '폴리오(IPV) 3차', periodText: '생후 6개월', offsetDays: 180, desc: '폴리오 기초 완료' },
+      { id: 'v17', name: 'Hib 3차', periodText: '생후 6개월', offsetDays: 180, desc: 'Hib 기초 완료' },
+      { id: 'v18', name: '폐렴구균 3차', periodText: '생후 6개월', offsetDays: 180, desc: '폐렴구균 기초 완료' },
+      { id: 'v19', name: '로타바이러스 3차', periodText: '생후 6개월 (5가 백신)', offsetDays: 180, desc: '로타텍 접종 시 3차 완료' }
+    ];
+
+    // 전역 상태
+    let map;
+    let markersLayer;
+    let userMarker = null;
+    let currentHospitalFilter = 'all';
+    let currentSymptomFilter = '전체';
+    let markerMap = {};
+
+    // =========================================================================
+    // 4. 탭 전환 및 유틸리티
+    // =========================================================================
+    function switchTab(tabName) {
+      const tabs = ['hospital', 'symptom', 'schedule', 'care', 'admin'];
+      tabs.forEach(t => {
+        document.getElementById(`tab-${t}`).classList.add('hidden');
+        // PC Nav
+        const pcBtn = document.getElementById(`nav-pc-${t}`);
+        pcBtn.className = 'px-3.5 py-2 rounded-xl text-sm font-bold transition-all text-slate-700 hover:bg-white';
+        // Mobile Nav
+        const mobBtn = document.getElementById(`nav-mob-${t}`);
+        mobBtn.className = 'flex flex-col items-center justify-center py-2 rounded-2xl text-slate-600 font-medium transition';
+      });
+
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+      document.getElementById(`nav-pc-${tabName}`).className = 'px-3.5 py-2 rounded-xl text-sm font-bold transition-all bg-blue-600 text-white shadow-sm';
+      document.getElementById(`nav-mob-${tabName}`).className = 'flex flex-col items-center justify-center py-2 rounded-2xl text-blue-700 bg-blue-50 font-bold transition';
+
+      if (tabName === 'hospital' && map) {
+        setTimeout(() => map.invalidateSize(), 150);
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      toast.textContent = message;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    // 공유하기: 모바일은 기본 공유 시트, PC 등 미지원 기기는 링크 복사
+    const SHARE_URL = 'https://dasami12-code.github.io/our-baby-care/';
+    const SHARE_TITLE = '우리아이 케어 - 신생아 통합 돌봄 가이드';
+    const SHARE_TEXT = '주변 병의원 지도·신생아 30대 증상 대처법·예방접종 D-Day를 한곳에서 확인하세요.';
+
+    function copyShareLink() {
+      const done = () => showToast('링크가 복사되었어요! 카카오톡에 붙여 넣어 공유해 주세요.');
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(SHARE_URL).then(done).catch(() => {
+          if (legacyCopy(SHARE_URL)) done();
+          else showToast('복사가 어려워요. 주소창의 링크를 복사해 공유해 주세요.');
+        });
+      } else if (legacyCopy(SHARE_URL)) {
+        done();
+      } else {
+        showToast('복사가 어려워요. 주소창의 링크를 복사해 공유해 주세요.');
+      }
+    }
+
+    function legacyCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'fixed';
+      ta.style.top = '-1000px';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.focus();
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+
+    async function shareApp() {
+      const isMobile = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent);
+      if (navigator.share && isMobile) {
+        try {
+          await navigator.share({ title: SHARE_TITLE, text: SHARE_TEXT, url: SHARE_URL });
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+      copyShareLink();
+    }
+
+    function closeModalOnBackdrop(event, modalId) {
+      if (event.target.id === modalId) {
+        document.getElementById(modalId).classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 5. 지도 및 병의원 렌더링
+    // =========================================================================
+    function initMap() {
+      const defaultLat = 37.2565; // 수원시 권선구 기본 좌표
+      const defaultLng = 127.0220;
+
+      map = L.map('map').setView([defaultLat, defaultLng], 13);
+      L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+      }).addTo(map);
+
+      markersLayer = L.layerGroup().addTo(map);
+
+      // 카운트 표시
+      document.getElementById('count-all').textContent = hospitalsData.length;
+      document.getElementById('count-red').textContent = hospitalsData.filter(h => h.type === 'red').length;
+      document.getElementById('count-blue').textContent = hospitalsData.filter(h => h.type === 'blue').length;
+      document.getElementById('count-night').textContent = hospitalsData.filter(h => h.isNightHoliday).length;
+
+      renderHospitals();
+    }
+
+    function createCustomIcon(type, emergency, isNightHoliday) {
+      const pinClass = isNightHoliday ? 'pin-night' : (type === 'red' ? 'pin-red' : 'pin-blue');
+      const iconName = isNightHoliday ? 'fa-moon' : (emergency ? 'fa-truck-medical' : (type === 'red' ? 'fa-baby' : 'fa-hospital'));
+      return L.divIcon({
+        className: '',
+        html: `<div class="custom-pin ${pinClass}" style="width:36px;height:36px;"><i class="fa-solid ${iconName} text-sm"></i></div>`,
+        iconSize: [36, 36],
+        iconAnchor: [18, 36],
+        popupAnchor: [0, -34]
+      });
+    }
+
+    function filterHospitals(type) {
+      currentHospitalFilter = type;
+      const btns = ['all', 'red', 'blue', 'night'];
+      btns.forEach(b => {
+        const el = document.getElementById(`hfilter-${b}`);
+        if (b === type) {
+          if (b === 'all') el.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-900 text-white shadow-sm whitespace-nowrap transition';
+          if (b === 'red') el.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-red-600 text-white shadow-sm whitespace-nowrap transition';
+          if (b === 'blue') el.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-blue-600 text-white shadow-sm whitespace-nowrap transition';
+          if (b === 'night') el.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-amber-500 text-slate-950 shadow-sm whitespace-nowrap transition';
+        } else {
+          if (b === 'all') el.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-slate-100 text-slate-700 hover:bg-slate-200 whitespace-nowrap transition';
+          if (b === 'red') el.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-red-50 text-red-700 border border-red-200 hover:bg-red-100 whitespace-nowrap transition';
+          if (b === 'blue') el.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-blue-50 text-blue-700 border border-blue-200 hover:bg-blue-100 whitespace-nowrap transition';
+          if (b === 'night') el.className = 'px-4 py-2 rounded-xl text-sm font-bold bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100 whitespace-nowrap transition';
+        }
+      });
+      renderHospitals();
+    }
+
+    function renderHospitals() {
+      markersLayer.clearLayers();
+      markerMap = {};
+      const listEl = document.getElementById('hospital-list');
+      listEl.innerHTML = '';
+
+      let filtered = hospitalsData;
+      if (currentHospitalFilter === 'red' || currentHospitalFilter === 'blue') {
+        filtered = hospitalsData.filter(h => h.type === currentHospitalFilter);
+      } else if (currentHospitalFilter === 'night') {
+        filtered = hospitalsData.filter(h => h.isNightHoliday);
+      }
+
+      filtered.forEach(h => {
+        const badgeHtml = h.isNightHoliday
+          ? '<span class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-900 border border-amber-300">🌙 야간·휴일 진료</span>'
+          : (h.type === 'red'
+              ? '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-700">소아/가정의학</span>'
+              : '<span class="px-2 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700">일반 병의원</span>');
+
+        const popupHtml = `
+          <div style="min-width:220px; font-family:'Noto Sans KR',sans-serif;">
+            <div style="margin-bottom:4px;">${badgeHtml}</div>
+            <div style="font-weight:800; font-size:15px; color:#0F172A; margin-bottom:2px;">${h.name}</div>
+            <div style="font-size:12px; color:#334155; margin-bottom:4px;">진료과목: <b>${h.dept}</b></div>
+            <div style="font-size:12px; color:#B45309; font-weight:700; margin-bottom:4px;"><i class="fa-regular fa-clock"></i> ${h.operatingInfo}</div>
+            <div style="font-size:12px; color:#475569; margin-bottom:6px;"><i class="fa-solid fa-location-dot" style="color:#94A3B8;"></i> ${h.address}</div>
+            <a href="tel:${h.phone}" style="display:inline-flex; align-items:center; gap:6px; background:#2563EB; color:white; font-weight:700; font-size:12px; padding:6px 12px; border-radius:10px; text-decoration:none;">
+              <i class="fa-solid fa-phone"></i> ${h.phone} 전화걸기
+            </a>
+          </div>
+        `;
+
+        const marker = L.marker([h.lat, h.lng], { icon: createCustomIcon(h.type, h.emergency, h.isNightHoliday) })
+          .bindPopup(popupHtml)
+          .addTo(markersLayer);
+        markerMap[h.id] = marker;
+
+        // 목록 카드 생성
+        const borderAccent = h.isNightHoliday
+          ? 'border-l-4 border-l-amber-500 ring-1 ring-amber-200'
+          : (h.type === 'red' ? 'border-l-4 border-l-red-500' : 'border-l-4 border-l-blue-600');
+        const card = document.createElement('div');
+        card.className = `bg-white rounded-2xl p-4 shadow-sm border border-slate-100 ${borderAccent} hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-2.5`;
+        card.onclick = () => focusHospital(h);
+        card.innerHTML = `
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-1 flex-wrap">
+              ${badgeHtml}
+              <span class="text-xs font-bold text-slate-500">${h.dept}</span>
+            </div>
+            <h4 class="text-base font-extrabold text-slate-900">${h.name}</h4>
+            <p class="text-xs font-bold text-amber-800 mt-1"><i class="fa-regular fa-clock mr-1"></i>${h.operatingInfo}</p>
+            <p class="text-xs text-slate-600 mt-0.5"><i class="fa-solid fa-location-dot text-slate-400 mr-1"></i>${h.address}</p>
+          </div>
+          <div class="flex items-center justify-between pt-2 border-t border-slate-100">
+            <span class="text-xs font-bold text-blue-700"><i class="fa-solid fa-map-pin mr-1"></i>지도에서 보기</span>
+            <a href="tel:${h.phone}" onclick="event.stopPropagation()" class="inline-flex items-center gap-1.5 px-3 py-1.5 bg-blue-50 hover:bg-blue-100 text-blue-800 rounded-xl text-xs font-bold transition">
+              <i class="fa-solid fa-phone"></i>${h.phone}
+            </a>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    function focusHospital(h) {
+      map.flyTo([h.lat, h.lng], 15, { duration: 0.7 });
+      const marker = markerMap[h.id];
+      if (marker) {
+        setTimeout(() => marker.openPopup(), 450);
+      }
+      document.getElementById('map').scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    function moveToMyLocation() {
+      if (!navigator.geolocation) {
+        showToast('이 브라우저에서는 위치 정보를 지원하지 않습니다.');
+        return;
+      }
+      showToast('현재 위치를 확인하는 중입니다...');
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const { latitude, longitude } = pos.coords;
+          map.flyTo([latitude, longitude], 14);
+          if (userMarker) map.removeLayer(userMarker);
+          userMarker = L.circleMarker([latitude, longitude], {
+            radius: 9,
+            fillColor: '#10B981',
+            color: '#FFFFFF',
+            weight: 3,
+            fillOpacity: 1
+          }).addTo(map).bindPopup('<b>현재 내 위치</b>').openPopup();
+          showToast('내 위치로 이동했습니다.');
+        },
+        () => {
+          showToast('위치 권한이 없거나 실패하여 기본 위치(수원 권선구)를 유지합니다.');
+        },
+        { timeout: 6000 }
+      );
+    }
+
+    // =========================================================================
+    // 6. 신생아 30대 이상증상 렌더링 및 모달
+    // =========================================================================
+    function filterSymptoms(category) {
+      currentSymptomFilter = category;
+      const cats = ['전체', '응급/호흡', '발열/소화', '피부/외형', '기타'];
+      cats.forEach(c => {
+        const el = document.getElementById(`sfilter-${c}`);
+        el.className = c === category
+          ? 'px-4 py-2 rounded-xl text-sm font-bold bg-teal-600 text-white whitespace-nowrap shadow-sm'
+          : 'px-4 py-2 rounded-xl text-sm font-bold bg-gray-100 text-gray-700 hover:bg-gray-200 whitespace-nowrap';
+      });
+      renderSymptoms();
+    }
+
+    function getUrgencyBadge(urgency) {
+      if (urgency === 'emergency') {
+        return '<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-red-50 text-red-700 border border-red-200">🚨 즉시 응급실</span>';
+      }
+      if (urgency === 'warning') {
+        return '<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-50 text-amber-700 border border-amber-200">⚠️ 소아과 진료 권장</span>';
+      }
+      return '<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-50 text-emerald-700 border border-emerald-200">🏠 가정 내 경과 관찰</span>';
+    }
+
+    function renderSymptoms() {
+      const keyword = document.getElementById('symptom-search').value.trim().toLowerCase();
+      const listEl = document.getElementById('symptom-list');
+      listEl.innerHTML = '';
+
+      const filtered = symptomsData.filter(s => {
+        const matchCat = currentSymptomFilter === '전체' || s.category === currentSymptomFilter;
+        const matchKey = !keyword || s.name.toLowerCase().includes(keyword) || s.feature.toLowerCase().includes(keyword);
+        return matchCat && matchKey;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = '<div class="col-span-full text-center py-12 text-gray-500 text-sm font-medium bg-white rounded-3xl border border-gray-100">검색 조건에 맞는 증상이 없습니다.</div>';
+        return;
+      }
+
+      filtered.forEach(s => {
+        const iconBg = s.urgency === 'emergency' ? 'bg-red-100 text-red-600' : (s.urgency === 'warning' ? 'bg-amber-100 text-amber-600' : 'bg-emerald-100 text-emerald-600');
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-2xl p-4 shadow-sm border border-gray-100 hover:shadow-md hover:border-teal-200 transition cursor-pointer flex flex-col justify-between gap-3';
+        card.onclick = () => openSymptomModal(s);
+        card.innerHTML = `
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <div class="w-10 h-10 rounded-2xl ${iconBg} flex items-center justify-center flex-shrink-0">
+                <i class="fa-solid ${s.icon} text-lg"></i>
+              </div>
+              ${getUrgencyBadge(s.urgency)}
+            </div>
+            <h4 class="text-base font-extrabold text-gray-900">${s.name}</h4>
+            <p class="text-xs text-gray-600 mt-1 line-clamp-2 leading-relaxed">${s.feature}</p>
+          </div>
+          <div class="flex items-center justify-between text-xs font-bold text-teal-700 pt-2 border-t border-gray-50">
+            <span class="text-gray-400 font-medium">${s.category}</span>
+            <span>대처법 보기 <i class="fa-solid fa-chevron-right ml-0.5"></i></span>
+          </div>
+        `;
+        listEl.appendChild(card);
+      });
+    }
+
+    function openSymptomModal(s) {
+      document.getElementById('modal-badge').innerHTML = getUrgencyBadge(s.urgency);
+      document.getElementById('modal-title').textContent = s.name;
+      document.getElementById('modal-category').textContent = `분류: ${s.category}`;
+      document.getElementById('modal-feature').textContent = s.feature;
+      document.getElementById('modal-redflag').textContent = s.redFlag;
+
+      const stepsEl = document.getElementById('modal-steps');
+      stepsEl.innerHTML = s.steps.map(step => `<li>${step}</li>`).join('');
+
+      document.getElementById('symptom-modal').classList.remove('hidden');
+    }
+
+    function closeSymptomModal() {
+      document.getElementById('symptom-modal').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 7. 건강검진 & 예방접종 일정 (localStorage 연동)
+    // =========================================================================
+    const STORAGE_BIRTH = 'babycare_birth_date';
+    const STORAGE_DONE = 'babycare_schedule_done';
+    const STORAGE_NOTIF = 'babycare_notif_enabled';
+
+    function getDoneMap() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_DONE) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function saveBabyBirth() {
+      const birthVal = document.getElementById('baby-birth').value;
+      if (!birthVal) {
+        showToast('아기 생년월일(출생 예정일)을 선택해 주세요.');
+        return;
+      }
+      localStorage.setItem(STORAGE_BIRTH, birthVal);
+      renderSchedules();
+      showToast('생년월일 기준으로 검진·접종 일정이 업데이트되었습니다.');
+    }
+
+    function toggleNotification() {
+      const enabled = document.getElementById('notif-toggle').checked;
+      localStorage.setItem(STORAGE_NOTIF, enabled ? '1' : '0');
+      renderSchedules();
+      showToast(enabled ? '다가오는 검진·접종 알림이 켜졌습니다.' : '알림이 꺼졌습니다.');
+    }
+
+    function toggleScheduleDone(id) {
+      const done = getDoneMap();
+      done[id] = !done[id];
+      localStorage.setItem(STORAGE_DONE, JSON.stringify(done));
+      renderSchedules();
+    }
+
+    function formatDateStr(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+      const d = String(dateObj.getDate()).padStart(2, '0');
+      return `${y}.${m}.${d}`;
+    }
+
+    function getDDayBadge(diffDays, isDone) {
+      if (isDone) {
+        return '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-teal-100 text-teal-800">완료됨</span>';
+      }
+      if (diffDays === 0) {
+        return '<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-500 text-white">D-Day</span>';
+      }
+      if (diffDays > 0) {
+        return `<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-sky-100 text-sky-800">D-${diffDays}</span>`;
+      }
+      return `<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800">D+${Math.abs(diffDays)} (권장일 경과)</span>`;
+    }
+
+    function renderSchedules() {
+      const birthStr = localStorage.getItem(STORAGE_BIRTH) || new Date().toISOString().split('T')[0];
+      document.getElementById('baby-birth').value = birthStr;
+
+      const notifEnabled = localStorage.getItem(STORAGE_NOTIF) === '1';
+      document.getElementById('notif-toggle').checked = notifEnabled;
+
+      const [by, bm, bd] = birthStr.split('-').map(Number);
+      const birthDate = new Date(by, bm - 1, bd);
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+
+      const done = getDoneMap();
+      let upcomingItem = null;
+
+      function createScheduleCard(item) {
+        const targetDate = new Date(birthDate.getTime());
+        targetDate.setDate(targetDate.getDate() + item.offsetDays);
+        const diffDays = Math.round((targetDate.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));
+        const isDone = !!done[item.id];
+
+        if (!isDone && diffDays >= 0 && (!upcomingItem || diffDays < upcomingItem.diffDays)) {
+          upcomingItem = { name: item.name, diffDays, dateStr: formatDateStr(targetDate) };
+        }
+
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border ${isDone ? 'border-teal-200 bg-teal-50/40' : 'border-slate-100'} flex items-start gap-3 transition">
+            <input type="checkbox" id="chk-${item.id}" ${isDone ? 'checked' : ''} onchange="toggleScheduleDone('${item.id}')" class="mt-1 w-5 h-5 accent-teal-600 rounded cursor-pointer flex-shrink-0" />
+            <label for="chk-${item.id}" class="flex-1 cursor-pointer space-y-1">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-sm sm:text-base font-extrabold ${isDone ? 'line-through text-slate-400' : 'text-slate-900'}">${item.name}</span>
+                ${getDDayBadge(diffDays, isDone)}
+              </div>
+              <p class="text-xs font-bold text-slate-600">${item.periodText} · 권장일: ${formatDateStr(targetDate)}</p>
+              <p class="text-xs text-slate-500">${item.desc}</p>
+            </label>
+          </div>
+        `;
+      }
+
+      document.getElementById('checkup-list').innerHTML = checkupsData.map(createScheduleCard).join('');
+      document.getElementById('vaccine-list').innerHTML = vaccinesData.map(createScheduleCard).join('');
+
+      // 전체 진행률 계산
+      const allItems = [...checkupsData, ...vaccinesData];
+      const doneCount = allItems.filter(i => done[i.id]).length;
+      const pct = Math.round((doneCount / allItems.length) * 100);
+      document.getElementById('progress-text').textContent = `${doneCount} / ${allItems.length} 완료 (${pct}%)`;
+      document.getElementById('progress-bar').style.width = `${pct}%`;
+
+      // 상단 알림 배너 표시
+      const banner = document.getElementById('upcoming-banner');
+      if (notifEnabled && upcomingItem) {
+        const dText = upcomingItem.diffDays === 0 ? '오늘(D-Day)' : `D-${upcomingItem.diffDays}`;
+        document.getElementById('upcoming-banner-text').textContent = `${upcomingItem.name} (${upcomingItem.dateStr}, ${dText})`;
+        banner.classList.remove('hidden');
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    // =========================================================================
+    // 8. 신규 기능 1: 돌봄 기록 (수유, 소변, 대변, 체온) - localStorage
+    // =========================================================================
+    const STORAGE_CARE = 'babycare_care_logs';
+    let selectedFeedType = '모유(좌)';
+
+    function getTodayDateStr() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function formatTimeHM(isoStr) {
+      const d = new Date(isoStr);
+      return `${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`;
+    }
+
+    function loadCareLogs() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_CARE) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
+    function saveCareLogs(logs) {
+      localStorage.setItem(STORAGE_CARE, JSON.stringify(logs));
+    }
+
+    function selectFeedType(type) {
+      selectedFeedType = type;
+      ['모유(좌)', '모유(우)', '분유'].forEach(t => {
+        const el = document.getElementById(`ft-${t}`);
+        el.className = t === type
+          ? 'py-2.5 rounded-xl text-sm font-bold bg-blue-600 text-white border border-blue-600 transition'
+          : 'py-2.5 rounded-xl text-sm font-bold bg-slate-50 text-slate-700 border border-slate-200 transition';
+      });
+    }
+
+    function addFeedLog() {
+      const amount = parseInt(document.getElementById('feed-amount').value, 10) || 0;
+      const logs = loadCareLogs();
+      logs.unshift({
+        id: Date.now(),
+        date: getTodayDateStr(),
+        timestamp: new Date().toISOString(),
+        type: 'feed',
+        label: selectedFeedType,
+        amount
+      });
+      saveCareLogs(logs);
+      renderCareDashboard();
+      showToast(`${selectedFeedType} ${amount}ml 기록되었습니다.`);
+    }
+
+    function addPeeLog() {
+      const logs = loadCareLogs();
+      logs.unshift({
+        id: Date.now(),
+        date: getTodayDateStr(),
+        timestamp: new Date().toISOString(),
+        type: 'pee',
+        label: '소변 기저귀'
+      });
+      saveCareLogs(logs);
+      renderCareDashboard();
+      showToast('소변 기저귀가 기록되었습니다.');
+    }
+
+    function addPoopLog(status) {
+      const logs = loadCareLogs();
+      logs.unshift({
+        id: Date.now(),
+        date: getTodayDateStr(),
+        timestamp: new Date().toISOString(),
+        type: 'poop',
+        label: `대변 (${status})`,
+        isAlert: status.includes('혈변')
+      });
+      saveCareLogs(logs);
+      renderCareDashboard();
+      showToast(`${status} 기록이 추가되었습니다.`);
+    }
+
+    function addTempLog() {
+      const tempVal = parseFloat(document.getElementById('temp-input').value);
+      if (isNaN(tempVal) || tempVal < 34 || tempVal > 42) {
+        showToast('체온을 34.0 ~ 42.0 사이로 입력해 주세요.');
+        return;
+      }
+      const logs = loadCareLogs();
+      logs.unshift({
+        id: Date.now(),
+        date: getTodayDateStr(),
+        timestamp: new Date().toISOString(),
+        type: 'temp',
+        label: '체온 측정',
+        temp: tempVal
+      });
+      saveCareLogs(logs);
+      renderCareDashboard();
+      if (tempVal >= 38.0) {
+        showToast('🚨 38.0℃ 이상 고열! 즉시 소아과/응급실 진료를 권장합니다.');
+      } else if (tempVal >= 37.5) {
+        showToast('⚠️ 37.5℃ 이상 미열 주의! 실내를 시원하게 하고 경과를 살피세요.');
+      } else {
+        showToast(`체온 ${tempVal.toFixed(1)}℃ 기록되었습니다.`);
+      }
+    }
+
+    function deleteCareLog(id) {
+      const logs = loadCareLogs().filter(l => l.id !== id);
+      saveCareLogs(logs);
+      renderCareDashboard();
+      showToast('기록이 삭제되었습니다.');
+    }
+
+    function clearTodayCareLogs() {
+      const today = getTodayDateStr();
+      const remaining = loadCareLogs().filter(l => l.date !== today);
+      saveCareLogs(remaining);
+      renderCareDashboard();
+      showToast('오늘의 돌봄 기록을 모두 비웠습니다.');
+    }
+
+    function renderCareDashboard() {
+      const today = getTodayDateStr();
+      document.getElementById('care-today-date').textContent = `기준일: ${today}`;
+      const logs = loadCareLogs().filter(l => l.date === today);
+
+      const feeds = logs.filter(l => l.type === 'feed');
+      const totalFeedMl = feeds.reduce((acc, cur) => acc + (cur.amount || 0), 0);
+      const pees = logs.filter(l => l.type === 'pee');
+      const poops = logs.filter(l => l.type === 'poop');
+      const temps = logs.filter(l => l.type === 'temp');
+
+      document.getElementById('sum-feed').textContent = `${feeds.length}회 / ${totalFeedMl}ml`;
+      document.getElementById('sum-pee').textContent = `${pees.length}회`;
+      document.getElementById('sum-poop').textContent = `${poops.length}회`;
+      document.getElementById('sum-temp').textContent = temps.length > 0 ? `${temps[0].temp.toFixed(1)}℃` : '-';
+
+      // 마지막 수유 경과 시간 및 다음 수유 권장 시간(3시간 뒤)
+      const nextBadge = document.getElementById('next-feed-badge');
+      if (feeds.length > 0) {
+        const lastFeedDate = new Date(feeds[0].timestamp);
+        const diffMin = Math.max(0, Math.floor((Date.now() - lastFeedDate.getTime()) / 60000));
+        const h = Math.floor(diffMin / 60);
+        const m = diffMin % 60;
+        const nextDate = new Date(lastFeedDate.getTime() + 3 * 60 * 60 * 1000);
+        nextBadge.innerHTML = `<i class="fa-regular fa-clock mr-1"></i>마지막 수유 <b>${h > 0 ? h + '시간 ' : ''}${m}분 전</b> · 다음 권장 <b>${formatTimeHM(nextDate.toISOString())}</b>`;
+      } else {
+        nextBadge.innerHTML = `<i class="fa-regular fa-clock mr-1"></i>첫 수유를 기록하면 다음 권장 시간을 알려드립니다.`;
+      }
+
+      // 타임라인 렌더링
+      const timelineEl = document.getElementById('care-timeline');
+      if (logs.length === 0) {
+        timelineEl.innerHTML = '<div class="text-center py-8 text-sm font-bold text-slate-400 bg-slate-50 rounded-2xl border border-dashed border-slate-200">오늘 기록된 내역이 아직 없습니다. 위 버튼으로 빠르게 기록해 보세요.</div>';
+        return;
+      }
+
+      timelineEl.innerHTML = logs.map(l => {
+        let badge = '';
+        let detail = '';
+        if (l.type === 'feed') {
+          badge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-800">수유</span>';
+          detail = `${l.label} · <b>${l.amount}ml</b>`;
+        } else if (l.type === 'pee') {
+          badge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-900">소변</span>';
+          detail = l.label;
+        } else if (l.type === 'poop') {
+          badge = l.isAlert
+            ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-600 text-white">주의</span>'
+            : '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">대변</span>';
+          detail = `<span class="${l.isAlert ? 'text-red-700 font-extrabold' : ''}">${l.label}</span>`;
+        } else if (l.type === 'temp') {
+          if (l.temp >= 38.0) {
+            badge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-red-600 text-white">응급실/진료 권장</span>';
+          } else if (l.temp >= 37.5) {
+            badge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-400 text-slate-950">미열 주의</span>';
+          } else {
+            badge = '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-slate-100 text-slate-700">정상 체온</span>';
+          }
+          detail = `체온 <b>${l.temp.toFixed(1)}℃</b>`;
+        }
+
+        return `
+          <div class="flex items-center justify-between gap-2 bg-slate-50 border border-slate-100 rounded-2xl px-3.5 py-2.5">
+            <div class="flex items-center gap-2.5 flex-wrap">
+              <span class="text-xs font-extrabold text-slate-500 w-11">${formatTimeHM(l.timestamp)}</span>
+              ${badge}
+              <span class="text-sm text-slate-800">${detail}</span>
+            </div>
+            <button onclick="deleteCareLog(${l.id})" class="w-8 h-8 rounded-full hover:bg-red-100 text-slate-400 hover:text-red-600 flex items-center justify-center transition" title="삭제">
+              <i class="fa-solid fa-trash-can text-xs"></i>
+            </button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 9. 신규 기능 2: 출산 직후 행정·복지 체크리스트 - localStorage
+    // =========================================================================
+    const STORAGE_ADMIN_DONE = 'babycare_admin_done';
+    const adminChecklistData = [
+      {
+        id: 'a1', category: '필수 행정', deadline: '출생 후 1개월 이내',
+        title: '1. 출생신고',
+        summary: '관할 주민센터 방문 또는 대법원 전자가족관계등록시스템에서 온라인 신청합니다.',
+        prep: '준비물: 출생증명서(병원 발급), 신고인 신분증'
+      },
+      {
+        id: 'a2', category: '정부·지자체 혜택', deadline: '출생신고 직후 권장',
+        title: '2. 행복출산 원스톱 서비스 신청',
+        summary: '첫만남이용권, 부모급여, 아동수당, 지자체 출산지원금, 전기·도시가스·지역난방 요금 감면을 한 번에 신청합니다.',
+        prep: '신청처: 정부24 온라인 또는 주민센터 방문 (통장사본·신분증)'
+      },
+      {
+        id: 'a3', category: '건강보험', deadline: '출생신고 완료 후',
+        title: '3. 아기 건강보험 피부양자 등록',
+        summary: '병원비 혜택을 위해 국민건강보험공단에 아기를 피부양자로 등록합니다.',
+        prep: '신청처: 국민건강보험공단 고객센터(1577-1000) / 모바일 앱'
+      },
+      {
+        id: 'a4', category: '보험 관리', deadline: '출생 직후~퇴원 후',
+        title: '4. 태아보험 등재 및 아기 이름 등록',
+        summary: '가입해 둔 태아보험을 어린이보험으로 확정하고 아기 이름과 주민등록번호를 등록합니다.',
+        prep: '준비물: 출생증명서 또는 가족관계증명서 (가입 보험사 고객센터)'
+      },
+      {
+        id: 'a5', category: '서류·금융', deadline: '필요 시 언제든',
+        title: '5. 주민등록등본 발급 및 아기 통장 개설',
+        summary: '정부 지원금 수령이나 저축을 위해 아기 이름이 포함된 등본 발급 및 전용 통장을 개설합니다.',
+        prep: '준비물: 기본증명서(상세), 가족관계증명서, 부모 신분증, 도장'
+      }
+    ];
+
+    function getAdminDoneMap() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_ADMIN_DONE) || '{}');
+      } catch {
+        return {};
+      }
+    }
+
+    function toggleAdminItem(id) {
+      const done = getAdminDoneMap();
+      done[id] = !done[id];
+      localStorage.setItem(STORAGE_ADMIN_DONE, JSON.stringify(done));
+      renderAdminChecklist();
+    }
+
+    function renderAdminChecklist() {
+      const done = getAdminDoneMap();
+      const listEl = document.getElementById('admin-checklist');
+      listEl.innerHTML = adminChecklistData.map(item => {
+        const isDone = !!done[item.id];
+        return `
+          <div class="bg-white rounded-2xl p-4 shadow-sm border ${isDone ? 'border-blue-200 bg-blue-50/40' : 'border-slate-200'} flex items-start gap-3.5 transition">
+            <input type="checkbox" id="adm-${item.id}" ${isDone ? 'checked' : ''} onchange="toggleAdminItem('${item.id}')" class="mt-1 w-6 h-6 accent-blue-600 rounded cursor-pointer flex-shrink-0" />
+            <label for="adm-${item.id}" class="flex-1 cursor-pointer space-y-1">
+              <div class="flex items-center justify-between gap-2 flex-wrap">
+                <span class="text-base font-extrabold ${isDone ? 'line-through text-slate-400' : 'text-slate-900'}">${item.title}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${isDone ? 'bg-blue-100 text-blue-700' : 'bg-amber-100 text-amber-900'}">${isDone ? '완료됨' : item.deadline}</span>
+              </div>
+              <p class="text-sm text-slate-700 leading-relaxed">${item.summary}</p>
+              <p class="text-xs font-bold text-blue-700 pt-0.5"><i class="fa-solid fa-circle-info mr-1"></i>${item.prep}</p>
+            </label>
+          </div>
+        `;
+      }).join('');
+
+      const doneCount = adminChecklistData.filter(i => done[i.id]).length;
+      const pct = Math.round((doneCount / adminChecklistData.length) * 100);
+      document.getElementById('admin-progress-text').textContent = `${doneCount} / ${adminChecklistData.length} 완료 (${pct}%)`;
+      document.getElementById('admin-progress-bar').style.width = `${pct}%`;
+    }
+
+    // 초기화 실행
+    window.addEventListener('DOMContentLoaded', () => {
+      // 기본 생년월일이 없으면 오늘 날짜로 기본값 세팅(예비부모 체험 편의)
+      if (!localStorage.getItem(STORAGE_BIRTH)) {
+        const todayStr = new Date().toISOString().split('T')[0];
+        localStorage.setItem(STORAGE_BIRTH, todayStr);
+      }
+      initMap();
+      renderSymptoms();
+      renderSchedules();
+      renderCareDashboard();
+      renderAdminChecklist();
+    });
+  </script>
+</body>
+</html>
