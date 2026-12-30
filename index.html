@@ -89,6 +89,35 @@
     .pin-health {
       background-color: #0D9488;
     }
+    /* 가까운 순 정렬: 내 위치(파란 원형) 마커 + 거리 배지 */
+    .ref-my-loc-marker {
+      position: relative;
+      width: 22px;
+      height: 22px;
+    }
+    .ref-my-loc-dot {
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background-color: #2563EB;
+      border: 3px solid #FFFFFF;
+      box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.28), 0 2px 6px rgba(0, 0, 0, 0.3);
+    }
+    .ref-my-loc-label {
+      position: absolute;
+      top: 25px;
+      left: 50%;
+      transform: translateX(-50%);
+      background-color: #1D4ED8;
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 800;
+      line-height: 1.3;
+      padding: 1px 6px;
+      border-radius: 9999px;
+      white-space: nowrap;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
     /* 부드러운 페이드 애니메이션 */
     .fade-in {
       animation: fadeIn 0.25s ease-out;
@@ -248,6 +277,22 @@
       <!-- 지도 영역 -->
       <div class="bg-white rounded-3xl p-2 shadow-sm border border-gray-100 overflow-hidden">
         <div id="map" class="rounded-2xl"></div>
+      </div>
+
+      <!-- 기준 위치 · 가까운 순 정렬 바 -->
+      <div id="ref-loc-bar" class="bg-white rounded-2xl p-3.5 shadow-sm border border-blue-100 space-y-2">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2.5">
+          <div class="min-w-0">
+            <p class="text-sm font-extrabold text-slate-900 flex items-center gap-1.5 flex-wrap">
+              <i class="fa-solid fa-ruler-horizontal text-blue-600"></i>
+              <span id="ref-loc-badge" class="break-keep">현재 기준: 수원 중심 (직선거리)</span>
+            </p>
+            <p id="ref-loc-status" class="text-[11px] text-slate-500 font-medium mt-1 leading-relaxed break-keep">기본 위치(수원 중심) 기준으로 가까운 순이에요. 📍 내 위치를 누르면 지금 있는 곳 기준으로 바꿔요. (좌표는 기기 밖으로 보내지 않아요)</p>
+          </div>
+          <button type="button" id="btn-near-me" onclick="sortByMyLocation()" class="flex-shrink-0 inline-flex items-center justify-center gap-1.5 px-4 py-2.5 bg-blue-600 hover:bg-blue-700 active:scale-95 disabled:opacity-70 text-white text-sm font-extrabold rounded-2xl shadow-sm transition whitespace-nowrap">
+            📍 내 위치로 가까운 순 정렬
+          </button>
+        </div>
       </div>
 
       <!-- 병원 목록 -->
@@ -1360,6 +1405,147 @@
       }
     }
 
+    // ---- 병원지도: 기준 위치 + 직선거리(하버사인) + 가까운 순 정렬 ----
+    const DEFAULT_REF_LOCATION = { lat: 37.2565, lng: 127.0220, label: '수원 중심 기준' };
+    // 행정체크에서 고른 상세 지역(our_baby_region_v1)의 중심 좌표 (각 시청 좌표, OpenStreetMap 확인 2026-12-30)
+    const REGION_REF_CENTERS = {
+      '경기도|수원시': { lat: 37.2616466, lng: 127.0318618, label: '수원시 기준' },
+      '경기도|용인시': { lat: 37.2410630, lng: 127.1776328, label: '용인시 기준' },
+      '경기도|화성시': { lat: 37.1896888, lng: 126.8206138, label: '화성시 기준' },
+      '경기도|성남시': { lat: 37.4200940, lng: 127.1266095, label: '성남시 기준' },
+      '경기도|안양시': { lat: 37.3942868, lng: 126.9568682, label: '안양시 기준' },
+      '경기도|안산시': { lat: 37.3220207, lng: 126.8308340, label: '안산시 기준' },
+      '전북특별자치도|김제시': { lat: 35.8038150, lng: 126.8805570, label: '김제시 기준' }
+    };
+    // GPS로 받은 내 위치는 이 화면(메모리) 안에서만 유지 — 서버로 보내거나 저장하지 않음. 새로고침하면 기본/선택 지역 기준으로 돌아감
+    let referenceLocation = null;
+    let referenceMarker = null;
+    let referenceGeoState = 'idle'; // idle | loading | success | denied | error | unsupported
+
+    function haversineMeters(lat1, lng1, lat2, lng2) {
+      const R = 6371000;
+      const toRad = d => d * Math.PI / 180;
+      const dLat = toRad(lat2 - lat1);
+      const dLng = toRad(lng2 - lng1);
+      const a = Math.sin(dLat / 2) * Math.sin(dLat / 2)
+        + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLng / 2) * Math.sin(dLng / 2);
+      return 2 * R * Math.asin(Math.min(1, Math.sqrt(a)));
+    }
+
+    // 1,000m 미만: 10m 단위 반올림('850m'), 1,000m 이상: 소수점 1자리('2.4km')
+    function formatDistance(meters) {
+      if (meters < 1000) return `${Math.round(meters / 10) * 10}m`;
+      return `${(meters / 1000).toFixed(1)}km`;
+    }
+
+    function getRegionReferenceLocation() {
+      const st = getRegionState();
+      const key = (st.sido && st.sigungu) ? `${st.sido}|${st.sigungu}` : '';
+      const rc = REGION_REF_CENTERS[key];
+      if (rc) return { lat: rc.lat, lng: rc.lng, label: rc.label, isGps: false };
+      return { lat: DEFAULT_REF_LOCATION.lat, lng: DEFAULT_REF_LOCATION.lng, label: DEFAULT_REF_LOCATION.label, isGps: false };
+    }
+
+    function getReferenceLocation() {
+      if (referenceLocation && referenceLocation.isGps) return referenceLocation;
+      return getRegionReferenceLocation();
+    }
+
+    function referenceDisplayName(ref) {
+      if (ref.isGps) return '내 위치';
+      return String(ref.label || '').replace(/\s*기준$/, '').trim() || '수원 중심';
+    }
+
+    function updateReferenceLocationUI() {
+      const ref = getReferenceLocation();
+      const displayName = referenceDisplayName(ref);
+      const badgeEl = document.getElementById('ref-loc-badge');
+      if (badgeEl) badgeEl.textContent = `현재 기준: ${displayName} (직선거리)`;
+      const statusEl = document.getElementById('ref-loc-status');
+      const btn = document.getElementById('btn-near-me');
+      let status = '';
+      if (referenceGeoState === 'loading') {
+        status = '📍 현재 위치를 확인하고 있어요. 위치 권한을 허용해 주세요…';
+      } else if (referenceGeoState === 'success') {
+        status = '📍 내 위치에서 가까운 순으로 정렬했어요. 좌표는 기기 밖으로 보내지 않고 기기 안에서만 계산해요.';
+      } else if (referenceGeoState === 'denied') {
+        status = `⚠️ 위치 권한이 거부되어 내 위치를 쓸 수 없어요. 대신 '${displayName}' 기준으로 가까운 순 정렬을 유지합니다.`;
+      } else if (referenceGeoState === 'error') {
+        status = `⚠️ 위치를 확인하지 못했어요(시간 초과 또는 위치 신호 없음). 대신 '${displayName}' 기준으로 가까운 순 정렬을 유지합니다.`;
+      } else if (referenceGeoState === 'unsupported') {
+        status = `⚠️ 이 브라우저에서는 위치 기능을 사용할 수 없어요. '${displayName}' 기준 정렬을 유지합니다.`;
+      } else if (ref.label !== DEFAULT_REF_LOCATION.label) {
+        status = `행정체크에서 고른 지역(${displayName}) 중심 기준으로 가까운 순이에요. 📍 내 위치를 누르면 지금 있는 곳 기준으로 바꿔요. (좌표는 기기 안에서만 계산)`;
+      } else {
+        status = '기본 위치(수원 중심) 기준으로 가까운 순이에요. 📍 내 위치를 누르면 지금 있는 곳 기준으로 바꿔요. (좌표는 기기 밖으로 보내지 않아요)';
+      }
+      if (statusEl) statusEl.textContent = status;
+      if (btn) {
+        btn.disabled = referenceGeoState === 'loading';
+        btn.innerHTML = referenceGeoState === 'loading'
+          ? '<i class="fa-solid fa-spinner fa-spin"></i> 내 위치 확인 중…'
+          : '📍 내 위치로 가까운 순 정렬';
+      }
+    }
+
+    function showReferenceMarker(lat, lng) {
+      if (!map) return;
+      if (referenceMarker) { map.removeLayer(referenceMarker); referenceMarker = null; }
+      referenceMarker = L.marker([lat, lng], {
+        icon: L.divIcon({
+          className: '',
+          html: '<div class="ref-my-loc-marker"><span class="ref-my-loc-dot"></span><span class="ref-my-loc-label">내 위치</span></div>',
+          iconSize: [22, 22],
+          iconAnchor: [11, 11]
+        }),
+        zIndexOffset: 1000,
+        keyboard: false
+      }).addTo(map).bindPopup('<b>📍 내 위치</b><br><span style="font-size:12px;">이 지점을 기준으로 가까운 순으로 정렬했어요 (직선거리).</span>');
+    }
+
+    function sortByMyLocation() {
+      if (!navigator.geolocation) {
+        referenceGeoState = 'unsupported';
+        updateReferenceLocationUI();
+        showToast('이 브라우저에서는 위치 정보를 지원하지 않아요. 현재 기준 정렬을 유지합니다.');
+        return;
+      }
+      if (referenceGeoState === 'loading') return;
+      referenceGeoState = 'loading';
+      updateReferenceLocationUI();
+      navigator.geolocation.getCurrentPosition(
+        (pos) => {
+          const lat = pos.coords.latitude;
+          const lng = pos.coords.longitude;
+          referenceLocation = { lat: lat, lng: lng, label: '내 위치', isGps: true };
+          referenceGeoState = 'success';
+          updateReferenceLocationUI();
+          showReferenceMarker(lat, lng);
+          renderHospitals();
+          if (map) map.flyTo([lat, lng], 12, { duration: 0.8 });
+          let nearestText = '';
+          if (typeof hospitalsData !== 'undefined' && hospitalsData.length) {
+            let best = null, bestD = Infinity;
+            hospitalsData.forEach(h => {
+              const d = haversineMeters(lat, lng, h.lat, h.lng);
+              if (d < bestD) { bestD = d; best = h; }
+            });
+            if (best) nearestText = ` 가장 가까운 곳은 ${best.name}(약 ${formatDistance(bestD)})이에요.`;
+          }
+          showToast(`내 위치에서 가까운 순으로 정렬했어요.${nearestText}`);
+        },
+        (err) => {
+          const denied = err && err.code === 1;
+          referenceGeoState = denied ? 'denied' : 'error';
+          updateReferenceLocationUI();
+          showToast(denied
+            ? '위치 권한이 거부되어 내 위치를 쓸 수 없어요. 현재 기준 정렬을 유지합니다.'
+            : '위치를 확인하지 못했어요. 현재 기준 정렬을 유지합니다.');
+        },
+        { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      );
+    }
+
     function initMap() {
       const defaultLat = 37.2565; // 수원시 권선구 기본 좌표
       const defaultLng = 127.0220;
@@ -1372,6 +1558,7 @@
       markersLayer = L.layerGroup().addTo(map);
 
       applyInitialRegionView();
+      updateReferenceLocationUI();
 
       // 카운트 표시
       document.getElementById('count-all').textContent = hospitalsData.length;
@@ -1445,7 +1632,14 @@
         filtered = hospitalsData.filter(h => h.type === 'health');
       }
 
-      filtered.forEach(h => {
+      // 기준 위치와의 직선거리(하버사인)를 계산해 항상 가까운 순으로 정렬 (모든 필터 공통)
+      const refLoc = getReferenceLocation();
+      const sortedByDistance = filtered
+        .map(h => ({ h: h, dist: haversineMeters(refLoc.lat, refLoc.lng, h.lat, h.lng) }))
+        .sort((a, b) => (a.dist - b.dist) || (a.h.id - b.h.id));
+
+      sortedByDistance.forEach(({ h, dist }) => {
+        const distText = formatDistance(dist);
         const badgeHtml = h.type === 'health'
           ? '<span class="px-2 py-0.5 rounded-full text-xs font-extrabold bg-teal-100 text-teal-800 border border-teal-200">🏥 보건소</span>'
           : (h.isNightHoliday
@@ -1458,6 +1652,7 @@
           <div style="min-width:220px; font-family:'Noto Sans KR',sans-serif;">
             <div style="margin-bottom:4px;">${badgeHtml}${h.region ? `<span style="display:inline-block; margin-left:4px; padding:1px 7px; border-radius:999px; background:#F1F5F9; color:#334155; font-size:11px; font-weight:800; border:1px solid #E2E8F0;">📍 ${h.region}</span>` : ''}</div>
             <div style="font-weight:800; font-size:15px; color:#0F172A; margin-bottom:2px;">${h.name}</div>
+            <div class="popup-distance" style="font-size:12px; font-weight:800; color:#1D4ED8; margin-bottom:4px;">기준 위치에서 약 ${distText} (직선거리)</div>
             <div style="font-size:12px; color:#334155; margin-bottom:4px;">${h.type === 'health' ? '안내' : '진료과목'}: <b>${h.dept}</b></div>
             <div style="font-size:12px; color:#B45309; font-weight:700; margin-bottom:4px;"><i class="fa-regular fa-clock"></i> ${h.operatingInfo}</div>
             ${h.extraInfo ? `<div style="font-size:12px; color:#0F766E; font-weight:700; margin-bottom:4px;">${h.extraInfo}</div>` : ''}
@@ -1481,11 +1676,15 @@
               : (h.type === 'red' ? 'border-l-4 border-l-red-500' : 'border-l-4 border-l-blue-600'));
         const card = document.createElement('div');
         card.className = `bg-white rounded-2xl p-4 shadow-sm border border-slate-100 ${borderAccent} hover:shadow-md transition cursor-pointer flex flex-col justify-between gap-2.5`;
+        card.dataset.hospitalId = h.id;
+        card.dataset.distM = String(Math.round(dist));
+        card.dataset.distText = distText;
         card.onclick = () => focusHospital(h);
         card.innerHTML = `
           <div>
             <div class="flex items-center justify-between gap-2 mb-1 flex-wrap">
               <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="dist-badge px-2 py-0.5 rounded-full text-xs font-extrabold bg-blue-700 text-white shadow-sm whitespace-nowrap">📏 약 ${distText}</span>
                 ${badgeHtml}
                 ${h.region ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200">📍 ${h.region}</span>` : ''}
               </div>
@@ -3333,6 +3532,13 @@
 
     function saveRegionState(st) {
       try { localStorage.setItem(REGION_STORAGE_KEY, JSON.stringify(st)); } catch (e) {}
+      try {
+        if (map && typeof updateReferenceLocationUI === 'function') {
+          updateReferenceLocationUI();
+          // 내 위치(GPS) 기준이 아닐 때만 선택 지역 중심 기준으로 다시 정렬
+          if (!(referenceLocation && referenceLocation.isGps)) renderHospitals();
+        }
+      } catch (e) {}
     }
 
     function fillSidoSelect(selected) {
