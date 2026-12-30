@@ -355,10 +355,13 @@
 
       <!-- 국가예방접종 목록 -->
       <div class="space-y-2.5 pt-2">
-        <h3 class="text-base font-extrabold text-gray-800 px-1 flex items-center gap-2">
-          <i class="fa-solid fa-shield-virus text-teal-600"></i>
-          국가예방접종 (출생~만 6세 · 34회)
-        </h3>
+        <div class="px-1 space-y-0.5">
+          <h3 class="text-base font-extrabold text-gray-800 flex items-center gap-2">
+            <i class="fa-solid fa-shield-virus text-teal-600"></i>
+            국가예방접종 (출생~만 6세 · 34회)
+          </h3>
+          <p class="text-xs text-gray-500">오늘 기준 D-Day 가까운 순 (완료 항목은 아래)</p>
+        </div>
         <div id="vaccine-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
     </section>
@@ -1454,7 +1457,36 @@
 
       document.getElementById('checkup-list').innerHTML = checkupsData.map(createScheduleCard).join('');
       document.getElementById('oral-list').innerHTML = oralCheckupsData.map(createScheduleCard).join('');
-      document.getElementById('vaccine-list').innerHTML = vaccinesData.map(createScheduleCard).join('');
+      // 국가예방접종은 오늘 기준 D-Day 가까운 순으로 정렬해서 표시
+      // 1순위: 미완료 & 다가오는 접종(diffDays >= 0) → diffDays 오름차순 (오늘 D-Day → D-1 → …)
+      // 2순위: 미완료 & 권장일 경과(diffDays < 0) → |diffDays| 오름차순 (최근에 지난 것부터)
+      // 3순위: 완료 항목 → offsetDays 오름차순으로 맨 아래
+      // 같은 그룹·같은 diffDays면 offsetDays → 원래 순서로 안정 정렬
+      // 생년월일을 입력하지 않았으면 기존처럼 offsetDays 오름차순 유지
+      const hasSavedBirth = !!localStorage.getItem(STORAGE_BIRTH);
+      const sortedVaccines = hasSavedBirth
+        ? vaccinesData
+            .map((item, idx) => {
+              const targetDate = new Date(birthDate.getTime());
+              targetDate.setDate(targetDate.getDate() + item.offsetDays);
+              const diffDays = Math.round((targetDate.getTime() - today.getTime()) / 86400000);
+              const isDone = !!done[item.id];
+              const group = isDone ? 2 : (diffDays >= 0 ? 0 : 1);
+              return { item, idx, diffDays, group };
+            })
+            .sort((a, b) => {
+              if (a.group !== b.group) return a.group - b.group;
+              if (a.group !== 2) {
+                const da = Math.abs(a.diffDays);
+                const db = Math.abs(b.diffDays);
+                if (da !== db) return da - db;
+              }
+              if (a.item.offsetDays !== b.item.offsetDays) return a.item.offsetDays - b.item.offsetDays;
+              return a.idx - b.idx;
+            })
+            .map(entry => entry.item)
+        : vaccinesData;
+      document.getElementById('vaccine-list').innerHTML = sortedVaccines.map(createScheduleCard).join('');
 
       // 전체 진행률 계산
       const allItems = [...checkupsData, ...oralCheckupsData, ...vaccinesData];
