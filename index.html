@@ -195,9 +195,9 @@
               <i class="fa-solid fa-location-dot text-rose-500"></i>
               우리 동네 병의원 지도
             </h2>
-            <p class="text-xs text-gray-500 mt-0.5">기본 위치: 수원시 권선구 인근 (내 위치 버튼으로 이동 가능)</p>
+            <p class="text-xs text-gray-500 mt-0.5">기본 위치: 수원시 권선구 인근 · 행정체크에서 선택한 지역이 있으면 그 지역 중심 (내 위치 버튼으로 이동 가능)</p>
             <p class="text-xs text-amber-700 mt-0.5"><i class="fa-solid fa-circle-info mr-1"></i>표시된 병의원 목록은 예시 데이터이며, 실제 방문 전 전화로 진료 여부를 확인해 주세요.</p>
-            <p class="text-xs text-teal-700 mt-0.5"><i class="fa-solid fa-circle-info mr-1"></i>청록색 보건소 4곳(장안·권선·팔달·영통)은 수원시보건소 공식 홈페이지에서 확인한 정보입니다. (2026.12)</p>
+            <p class="text-xs text-teal-700 mt-0.5"><i class="fa-solid fa-circle-info mr-1"></i>청록색 보건소 19곳(수원 4곳 · 용인 3 · 화성 4 · 성남 3 · 안양 2 · 안산 2 · 김제 1)은 각 지자체 보건소 공식 홈페이지·지도에서 확인한 정보입니다. (2026.12.30)</p>
           </div>
           <button onclick="moveToMyLocation()" class="inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-teal-600 hover:bg-teal-700 active:scale-95 text-white text-sm font-bold rounded-2xl shadow-sm transition">
             <i class="fa-solid fa-crosshairs"></i>
@@ -870,6 +870,7 @@
       // 청록색 마커: 수원시 4개 구 보건소 (수원시보건소 공식 홈페이지 2026.12.30 확인)
       {
         id: 15, type: 'health', name: '장안구보건소',
+        region: '경기 수원',
         dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
         operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
         extraInfo: '모자보건실 031-5191-0179·0178 / 예방접종실 031-5191-0173·0171',
@@ -879,6 +880,7 @@
       },
       {
         id: 16, type: 'health', name: '권선구보건소',
+        region: '경기 수원',
         dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
         operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
         extraInfo: '모자보건실 031-5191-0379·0376 / 예방접종실 031-5191-0371·0369',
@@ -888,6 +890,7 @@
       },
       {
         id: 17, type: 'health', name: '팔달구보건소',
+        region: '경기 수원',
         dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
         operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
         extraInfo: '모자보건실 031-5191-0578·0581 / 예방접종실 031-5191-0569·0570',
@@ -897,12 +900,155 @@
       },
       {
         id: 18, type: 'health', name: '영통구보건소',
+        region: '경기 수원',
         dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
         operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
         extraInfo: '모자보건실 031-5191-0778·0781 / 예방접종실 031-5191-0770·0771',
         address: '경기도 수원시 영통구 영통로 396 (영통동)', phone: '031-5191-0717',
         hours: '평일 09:00~18:00 / 주말·공휴일 휴무',
         lat: 37.25693, lng: 127.06951
+      },
+      // 청록색 마커: 수원 외 지역 보건소 15곳 (각 지자체 보건소 공식 홈페이지·지도 2026.12.30 확인 / 행정체크 내장 정보와 동일)
+      // 경기 용인 (3)
+      {
+        id: 19, type: 'health', name: '처인구보건소', region: '경기 용인',
+        dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
+        operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
+        extraInfo: '예방접종실 031-6193-0067·0069·0070 / 모자보건·일반 문의 1577-1122',
+        address: '경기도 용인시 처인구 중부대로 1199 (삼가동)', phone: '1577-1122',
+        hours: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
+        lat: 37.24099, lng: 127.17613
+      },
+      {
+        id: 20, type: 'health', name: '기흥구보건소', region: '경기 용인',
+        dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
+        operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
+        extraInfo: '예방접종실 031-6193-0316·0317 / 모자보건·일반 문의 1577-1122',
+        address: '경기도 용인시 기흥구 신갈로58번길 11', phone: '1577-1122',
+        hours: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
+        lat: 37.27261, lng: 127.10640
+      },
+      {
+        id: 21, type: 'health', name: '수지구보건소', region: '경기 용인',
+        dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
+        operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
+        extraInfo: '예방접종실 031-6193-0805·0807·0808 / 모자보건·일반 문의 1577-1122',
+        address: '경기도 용인시 수지구 포은대로 435 (풍덕천동)', phone: '1577-1122',
+        hours: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
+        lat: 37.32216, lng: 127.09682
+      },
+      // 경기 화성 (4)
+      {
+        id: 22, type: 'health', name: '만세구보건소', region: '경기 화성',
+        dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
+        operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) · 방문 전 전화 확인',
+        extraInfo: '예방접종·모자보건 상담은 대표번호로 문의',
+        address: '경기도 화성시 만세구 향남읍 3.1만세로 1055', phone: '031-5189-2551',
+        hours: '평일 09:00~18:00 (점심 12:00~13:00) · 방문 전 전화 확인',
+        lat: 37.12925, lng: 126.90455
+      },
+      {
+        id: 23, type: 'health', name: '효행구보건소', region: '경기 화성',
+        dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
+        operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) · 방문 전 전화 확인',
+        extraInfo: '예방접종·모자보건 상담은 대표번호로 문의',
+        address: '경기도 화성시 효행구 봉담읍 동화새터길 109', phone: '031-5189-6269',
+        hours: '평일 09:00~18:00 (점심 12:00~13:00) · 방문 전 전화 확인',
+        lat: 37.21702, lng: 126.96106
+      },
+      {
+        id: 24, type: 'health', name: '병점구보건소', region: '경기 화성',
+        dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
+        operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) · 방문 전 전화 확인',
+        extraInfo: '예방접종·모자보건 상담은 대표번호로 문의',
+        address: '경기도 화성시 병점구 떡전골로 72-3', phone: '031-5189-4430',
+        hours: '평일 09:00~18:00 (점심 12:00~13:00) · 방문 전 전화 확인',
+        lat: 37.20530, lng: 127.03488
+      },
+      {
+        id: 25, type: 'health', name: '동탄구보건소', region: '경기 화성',
+        dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
+        operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) · 방문 전 전화 확인',
+        extraInfo: '예방접종·모자보건 상담은 대표번호로 문의',
+        address: '경기도 화성시 동탄구 노작로 226-9', phone: '031-5189-4377',
+        hours: '평일 09:00~18:00 (점심 12:00~13:00) · 방문 전 전화 확인',
+        lat: 37.20701, lng: 127.07836
+      },
+      // 경기 성남 (3)
+      {
+        id: 26, type: 'health', name: '수정구보건소', region: '경기 성남',
+        dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
+        operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
+        extraInfo: '예방접종·모자보건 상담은 대표번호로 문의',
+        address: '경기도 성남시 수정구 수정로 218 (신흥동)', phone: '031-729-3870',
+        hours: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
+        lat: 37.44429, lng: 127.14415
+      },
+      {
+        id: 27, type: 'health', name: '중원구보건소', region: '경기 성남',
+        dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
+        operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
+        extraInfo: '예방접종·모자보건 상담은 대표번호로 문의',
+        address: '경기도 성남시 중원구 금상로 137 (상대원동)', phone: '031-729-3930',
+        hours: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
+        lat: 37.44188, lng: 127.17062
+      },
+      {
+        id: 28, type: 'health', name: '분당구보건소', region: '경기 성남',
+        dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
+        operatingInfo: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
+        extraInfo: '예방접종·모자보건 상담은 대표번호로 문의',
+        address: '경기도 성남시 분당구 정자일로 159 (정자동)', phone: '031-729-3990',
+        hours: '평일 09:00~18:00 (점심 12:00~13:00) / 토·일·공휴일 휴무',
+        lat: 37.36456, lng: 127.10567
+      },
+      // 경기 안양 (2)
+      {
+        id: 29, type: 'health', name: '만안구보건소', region: '경기 안양',
+        dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
+        operatingInfo: '방문 전 전화 확인 (운영시간은 보건소 홈페이지·전화 문의)',
+        extraInfo: '예방접종실 031-8045-3208·7904 / 모자보건 상담은 대표번호로 문의',
+        address: '경기도 안양시 만안구 문예로 48 (안양동)', phone: '031-8045-3472',
+        hours: '방문 전 전화 확인 (운영시간은 보건소 홈페이지·전화 문의)',
+        lat: 37.38584, lng: 126.93295
+      },
+      {
+        id: 30, type: 'health', name: '동안구보건소', region: '경기 안양',
+        dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
+        operatingInfo: '방문 전 전화 확인 (운영시간은 보건소 홈페이지·전화 문의)',
+        extraInfo: '예방접종실 031-8045-4400·4861 / 모자보건 상담은 대표번호로 문의',
+        address: '경기도 안양시 동안구 평촌대로253번길 41 (비산동)', phone: '031-8045-4472',
+        hours: '방문 전 전화 확인 (운영시간은 보건소 홈페이지·전화 문의)',
+        lat: 37.39297, lng: 126.95207
+      },
+      // 경기 안산 (2)
+      {
+        id: 31, type: 'health', name: '상록수보건소', region: '경기 안산',
+        dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
+        operatingInfo: '방문 전 전화 확인 (운영시간은 보건소 홈페이지·전화 문의)',
+        extraInfo: '예방접종·모자보건 상담은 대표번호로 문의 (시 콜센터 1666-1234)',
+        address: '경기도 안산시 상록구 차돌배기로1길 5 (사동)', phone: '031-481-5551',
+        hours: '방문 전 전화 확인 (운영시간은 보건소 홈페이지·전화 문의)',
+        lat: 37.30033, lng: 126.84503
+      },
+      {
+        id: 32, type: 'health', name: '단원보건소', region: '경기 안산',
+        dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
+        operatingInfo: '방문 전 전화 확인 (운영시간은 보건소 홈페이지·전화 문의)',
+        extraInfo: '예방접종·모자보건 상담은 대표번호로 문의 (시 콜센터 1666-1234)',
+        address: '경기도 안산시 단원구 화랑로 250 (초지동)', phone: '031-481-6347',
+        hours: '방문 전 전화 확인 (운영시간은 보건소 홈페이지·전화 문의)',
+        lat: 37.32064, lng: 126.81518
+      },
+      // 전북 김제 (1)
+      {
+        id: 33, type: 'health', name: '김제시보건소', region: '전북 김제',
+        dept: '보건소 · 진료·예방접종·모자보건', emergency: false, isNightHoliday: false,
+        operatingInfo: '월~금 09:00~18:00 / 일·공휴일 휴무 · 예방접종 09:00~11:40, 13:00~16:00',
+        extraInfo: '모자보건실 063-540-1320·1323 / 예방접종실 063-540-1369·6254',
+        address: '전북특별자치도 김제시 성산길 138', phone: '063-540-1340',
+        hours: '월~금 09:00~18:00 / 일·공휴일 휴무 · 예방접종 09:00~11:40, 13:00~16:00',
+        lat: 35.80082, lng: 126.88332
       }
     ];
 
@@ -1188,6 +1334,32 @@
     // =========================================================================
     // 5. 지도 및 병의원 렌더링
     // =========================================================================
+    // 행정체크에서 선택한 지역(our_baby_region_v1) → 병원지도 보건소 region 라벨
+    const REGION_FOCUS_LABELS = {
+      '경기도|수원시': '경기 수원',
+      '경기도|용인시': '경기 용인',
+      '경기도|화성시': '경기 화성',
+      '경기도|성남시': '경기 성남',
+      '경기도|안양시': '경기 안양',
+      '경기도|안산시': '경기 안산',
+      '전북특별자치도|김제시': '전북 김제'
+    };
+
+    function applyInitialRegionView() {
+      if (!map) return;
+      const st = getRegionState();
+      const key = (st.sido && st.sigungu) ? `${st.sido}|${st.sigungu}` : '';
+      const label = REGION_FOCUS_LABELS[key];
+      if (!label || label === '경기 수원') return; // 수원·미선택은 기존 기본 화면(수원 권선구) 유지
+      const hcs = hospitalsData.filter(h => h.type === 'health' && h.region === label);
+      if (!hcs.length) return;
+      if (hcs.length === 1) {
+        map.setView([hcs[0].lat, hcs[0].lng], 13);
+      } else {
+        map.fitBounds(L.latLngBounds(hcs.map(h => [h.lat, h.lng])), { padding: [45, 45], maxZoom: 12 });
+      }
+    }
+
     function initMap() {
       const defaultLat = 37.2565; // 수원시 권선구 기본 좌표
       const defaultLng = 127.0220;
@@ -1198,6 +1370,8 @@
       }).addTo(map);
 
       markersLayer = L.layerGroup().addTo(map);
+
+      applyInitialRegionView();
 
       // 카운트 표시
       document.getElementById('count-all').textContent = hospitalsData.length;
@@ -1282,9 +1456,9 @@
 
         const popupHtml = `
           <div style="min-width:220px; font-family:'Noto Sans KR',sans-serif;">
-            <div style="margin-bottom:4px;">${badgeHtml}</div>
+            <div style="margin-bottom:4px;">${badgeHtml}${h.region ? `<span style="display:inline-block; margin-left:4px; padding:1px 7px; border-radius:999px; background:#F1F5F9; color:#334155; font-size:11px; font-weight:800; border:1px solid #E2E8F0;">📍 ${h.region}</span>` : ''}</div>
             <div style="font-weight:800; font-size:15px; color:#0F172A; margin-bottom:2px;">${h.name}</div>
-            <div style="font-size:12px; color:#334155; margin-bottom:4px;">진료과목: <b>${h.dept}</b></div>
+            <div style="font-size:12px; color:#334155; margin-bottom:4px;">${h.type === 'health' ? '안내' : '진료과목'}: <b>${h.dept}</b></div>
             <div style="font-size:12px; color:#B45309; font-weight:700; margin-bottom:4px;"><i class="fa-regular fa-clock"></i> ${h.operatingInfo}</div>
             ${h.extraInfo ? `<div style="font-size:12px; color:#0F766E; font-weight:700; margin-bottom:4px;">${h.extraInfo}</div>` : ''}
             <div style="font-size:12px; color:#475569; margin-bottom:6px;"><i class="fa-solid fa-location-dot" style="color:#94A3B8;"></i> ${h.address}</div>
@@ -1311,7 +1485,10 @@
         card.innerHTML = `
           <div>
             <div class="flex items-center justify-between gap-2 mb-1 flex-wrap">
-              ${badgeHtml}
+              <div class="flex items-center gap-1.5 flex-wrap">
+                ${badgeHtml}
+                ${h.region ? `<span class="px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-slate-100 text-slate-700 border border-slate-200">📍 ${h.region}</span>` : ''}
+              </div>
               <span class="text-xs font-bold text-slate-500">${h.dept}</span>
             </div>
             <h4 class="text-base font-extrabold text-slate-900">${h.name}</h4>
