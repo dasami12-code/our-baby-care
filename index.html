@@ -339,16 +339,25 @@
       <div class="space-y-2.5">
         <h3 class="text-base font-extrabold text-gray-800 px-1 flex items-center gap-2">
           <i class="fa-solid fa-heart-pulse text-rose-500"></i>
-          영유아 건강검진 (1~3차)
+          영유아 건강검진 (1~8차)
         </h3>
         <div id="checkup-list" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+      </div>
+
+      <!-- 영유아 구강검진 목록 -->
+      <div class="space-y-2.5 pt-2">
+        <h3 class="text-base font-extrabold text-gray-800 px-1 flex items-center gap-2">
+          <i class="fa-solid fa-tooth text-amber-500"></i>
+          영유아 구강검진 (1~4차)
+        </h3>
+        <div id="oral-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
 
       <!-- 국가예방접종 목록 -->
       <div class="space-y-2.5 pt-2">
         <h3 class="text-base font-extrabold text-gray-800 px-1 flex items-center gap-2">
           <i class="fa-solid fa-shield-virus text-teal-600"></i>
-          국가필수 예방접종
+          국가예방접종 (출생~만 6세 · 34회)
         </h3>
         <div id="vaccine-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
       </div>
@@ -915,9 +924,21 @@
     // 3. 데이터 정의: 영유아 건강검진 및 국가예방접종 일정
     // =========================================================================
     const checkupsData = [
-      { id: 'c1', name: '영유아 건강검진 1차', periodText: '생후 14~35일', offsetDays: 21, desc: '신체계측, 발달평가, 수유 및 안전교육' },
-      { id: 'c2', name: '영유아 건강검진 2차', periodText: '생후 4~6개월', offsetDays: 150, desc: '성장·발달 선별, 이유식 및 수면 교육' },
-      { id: 'c3', name: '영유아 건강검진 3차', periodText: '생후 9~12개월', offsetDays: 300, desc: '대근육·소근육 발달, 치아 및 영양 교육' }
+      { id: 'c1', name: '영유아 건강검진 1차', periodText: '생후 14~35일', offsetDays: 21, desc: '신체계측(키·몸무게·머리둘레), 문진·진찰, 영양·수면·안전교육' },
+      { id: 'c2', name: '영유아 건강검진 2차', periodText: '생후 4~6개월', offsetDays: 150, desc: '신체계측, 문진·진찰, 안전·영양·수면·미디어 노출 교육' },
+      { id: 'c3', name: '영유아 건강검진 3차', periodText: '생후 9~12개월', offsetDays: 300, desc: '신체계측, 발달선별검사 및 평가, 영양·구강·정서 교육' },
+      { id: 'c4', name: '영유아 건강검진 4차', periodText: '생후 18~24개월', offsetDays: 600, desc: '신체계측, 발달선별검사, 대소변 가리기·개인 위생 교육' },
+      { id: 'c5', name: '영유아 건강검진 5차', periodText: '생후 30~36개월', offsetDays: 990, desc: '신체계측(체질량 포함), 발달선별검사, 취학 전 준비 교육' },
+      { id: 'c6', name: '영유아 건강검진 6차', periodText: '생후 42~48개월', offsetDays: 1350, desc: '신체계측, 귓속말검사(청각)·시력검사, 발달선별검사' },
+      { id: 'c7', name: '영유아 건강검진 7차', periodText: '생후 54~60개월', offsetDays: 1710, desc: '신체계측, 시력검사, 발달선별검사, 미디어 노출·안전 교육' },
+      { id: 'c8', name: '영유아 건강검진 8차', periodText: '생후 66~71개월', offsetDays: 2070, desc: '신체계측, 시력검사, 예방접종 확인, 발달선별검사, 취학 준비' }
+    ];
+
+    const oralCheckupsData = [
+      { id: 'o1', name: '영유아 구강검진 1차', periodText: '생후 18~29개월', offsetDays: 540, desc: '치과의사 구강문진·진찰, 치아우식(충치) 확인, 구강보건교육' },
+      { id: 'o2', name: '영유아 구강검진 2차', periodText: '생후 30~41개월', offsetDays: 900, desc: '구강문진·진찰, 충치·교합 확인, 구강보건교육' },
+      { id: 'o3', name: '영유아 구강검진 3차', periodText: '생후 42~53개월', offsetDays: 1260, desc: '구강문진·진찰, 칫솔질 습관·치아우식 검사' },
+      { id: 'o4', name: '영유아 구강검진 4차', periodText: '생후 54~65개월', offsetDays: 1620, desc: '구강문진·진찰, 영구치 맹출 전 구강보건교육' }
     ];
 
     const vaccinesData = [
@@ -939,7 +960,22 @@
       { id: 'v16', name: '폴리오(IPV) 3차', periodText: '생후 6개월', offsetDays: 180, desc: '폴리오 기초 완료' },
       { id: 'v17', name: 'Hib 3차', periodText: '생후 6개월', offsetDays: 180, desc: 'Hib 기초 완료' },
       { id: 'v18', name: '폐렴구균 3차', periodText: '생후 6개월', offsetDays: 180, desc: '폐렴구균 기초 완료' },
-      { id: 'v19', name: '로타바이러스 3차', periodText: '생후 6개월 (5가 백신)', offsetDays: 180, desc: '로타텍 접종 시 3차 완료' }
+      { id: 'v19', name: '로타바이러스 3차', periodText: '생후 6개월 (5가 백신)', offsetDays: 180, desc: '로타텍 접종 시 3차 완료' },
+      { id: 'v20', name: '인플루엔자(독감)', periodText: '생후 6개월~ (매년 절기)', offsetDays: 180, desc: '첫 접종 해 4주 간격 2회, 이후 매년 1회 무료 지원' },
+      { id: 'v21', name: 'MMR 1차 (홍역·유행성이하선염·풍진)', periodText: '생후 12~15개월', offsetDays: 365, desc: '홍역·볼거리·풍진 기초 접종' },
+      { id: 'v22', name: '수두 (VAR) 1회', periodText: '생후 12~15개월', offsetDays: 365, desc: '수두 1회 접종 완료' },
+      { id: 'v23', name: 'Hib 4차', periodText: '생후 12~15개월', offsetDays: 365, desc: 'b형 헤모필루스 인플루엔자 추가 접종' },
+      { id: 'v24', name: '폐렴구균(PCV) 4차', periodText: '생후 12~15개월', offsetDays: 365, desc: '폐렴구균 추가 접종 완료' },
+      { id: 'v25', name: 'A형간염 1차', periodText: '생후 12~23개월', offsetDays: 365, desc: 'A형간염 기초 접종' },
+      { id: 'v26', name: '일본뇌염 1차 (불활성화 기준)', periodText: '생후 12~23개월', offsetDays: 365, desc: '불활성화 1차 (약독화 생백신 선택 시 총 2회)' },
+      { id: 'v27', name: '일본뇌염 2차 (불활성화)', periodText: '1차 후 1개월 (생후 13~24개월)', offsetDays: 395, desc: '불활성화 1차 접종 1개월 후' },
+      { id: 'v28', name: 'DTaP 4차', periodText: '생후 15~18개월', offsetDays: 450, desc: '디프테리아·파상풍·백일해 1차 추가 접종' },
+      { id: 'v29', name: 'A형간염 2차', periodText: '1차 후 6개월 이상 (생후 18~35개월)', offsetDays: 550, desc: 'A형간염 접종 완료' },
+      { id: 'v30', name: '일본뇌염 3차 (불활성화)', periodText: '2차 후 11개월 (생후 24~35개월)', offsetDays: 730, desc: '불활성화 추가 접종 (생백신은 1차 12개월 후 2차 완료)' },
+      { id: 'v31', name: 'DTaP 5차', periodText: '만 4~6세', offsetDays: 1460, desc: '디프테리아·파상풍·백일해 취학 전 추가 접종' },
+      { id: 'v32', name: '폴리오(IPV) 4차', periodText: '만 4~6세', offsetDays: 1460, desc: '소아마비 취학 전 추가 접종' },
+      { id: 'v33', name: 'MMR 2차', periodText: '만 4~6세', offsetDays: 1460, desc: '홍역·유행성이하선염·풍진 추가 접종' },
+      { id: 'v34', name: '일본뇌염 4차 (불활성화)', periodText: '만 6세', offsetDays: 2190, desc: '불활성화 만 6세 추가 접종 (5차는 만 12세)' }
     ];
 
     // 전역 상태
@@ -1417,10 +1453,11 @@
       }
 
       document.getElementById('checkup-list').innerHTML = checkupsData.map(createScheduleCard).join('');
+      document.getElementById('oral-list').innerHTML = oralCheckupsData.map(createScheduleCard).join('');
       document.getElementById('vaccine-list').innerHTML = vaccinesData.map(createScheduleCard).join('');
 
       // 전체 진행률 계산
-      const allItems = [...checkupsData, ...vaccinesData];
+      const allItems = [...checkupsData, ...oralCheckupsData, ...vaccinesData];
       const doneCount = allItems.filter(i => done[i.id]).length;
       const pct = Math.round((doneCount / allItems.length) * 100);
       document.getElementById('progress-text').textContent = `${doneCount} / ${allItems.length} 완료 (${pct}%)`;
