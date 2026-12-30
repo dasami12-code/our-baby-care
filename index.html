@@ -2281,7 +2281,7 @@
         let anchor = 'middle';
         let tx = cx;
         if (cx > W - M.r - 24) { anchor = 'end'; tx = cx + 4; }
-        else if (cx < M.l + 20) { anchor = 'start'; tx = cx - 4; }
+        else if (cx < M.l + 20) { anchor = 'start'; tx = cx + 10; }
         let ty = cy - 9;
         if (ty < M.t + 11) ty = cy + 17;
         inner += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="${anchor}" font-size="11" font-weight="800" fill="#0F172A">${label}</text>`;
